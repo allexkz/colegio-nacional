@@ -1,0 +1,89 @@
+---
+import Base from '~/layouts/Base.astro';
+import SectionTitle from '~/components/SectionTitle.astro';
+import { canaisAtendimento } from '~/data/site';
+---
+
+<Base
+  titulo="Canais de atendimento"
+  descricao="Telefones e canais de contato do Colégio Nacional: comercial, financeiro, pedagógico e matrículas."
+>
+  <div class="container titulo-pagina">
+    <SectionTitle lead="Canais de atendimento" tone="accent" as="h1" />
+  </div>
+
+  <section class="canais" aria-label="Canais de contato">
+    <div class="container">
+      <dl>
+        {
+          canaisAtendimento.map((canal) => (
+            <div class="canal">
+              <dt>{canal.titulo}</dt>
+              <dd>
+                {canal.prefixo && (
+                  <Fragment>
+                    <span>{canal.prefixo} </span>
+                    <strong>{canal.destaque}</strong>
+                    <span> ou </span>
+                  </Fragment>
+                )}
+                {/* No celular o número precisa discar — é o principal uso desta página. */}
+                <a href={canal.href}>{canal.telefone}</a>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .canais {
+    padding-bottom: var(--space-2xl);
+  }
+
+  dl {
+    margin: 0;
+    max-width: 67rem;
+  }
+
+  .canal + .canal {
+    margin-top: clamp(1.5rem, 2.9vw, 2.6rem);
+  }
+
+  /* 32px no Figma, em Anek Latin: rótulo SemiBold, valor Regular. */
+  dt,
+  dd {
+    font-size: clamp(1.25rem, 2.22vw, 2rem);
+    line-height: 1.28;
+    color: var(--c-brown);
+  }
+
+  dt {
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd strong {
+    font-weight: 600;
+  }
+
+  dd a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, var(--c-brown) 35%, transparent);
+    transition: color 0.2s var(--ease), text-decoration-color 0.2s var(--ease);
+  }
+
+  dd a:hover,
+  dd a:focus-visible {
+    color: var(--c-red-accent);
+    text-decoration-color: currentColor;
+  }
+</style>

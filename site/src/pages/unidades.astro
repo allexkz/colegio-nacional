@@ -1,0 +1,135 @@
+---
+import { Image } from 'astro:assets';
+import Base from '~/layouts/Base.astro';
+import SectionTitle from '~/components/SectionTitle.astro';
+import { unidadesCards } from '~/data/unidades';
+---
+
+<Base
+  titulo="Nossas unidades"
+  descricao="As cinco unidades do Colégio Nacional em Uberlândia: Uirapuru, Ibiporã, México, Rondon e Pré-Vest."
+>
+  <div class="container titulo-pagina">
+    <SectionTitle lead="Nossas unidades" tone="accent" as="h1" />
+  </div>
+
+  <section class="unidades" aria-label="Unidades do colégio">
+    <div class="faixa">
+      <ul>
+        {
+          unidadesCards.map((u) => (
+            <li class:list={['item', { 'is-largo': u.largo }]}>
+              <article class="card">
+                <Image
+                  class="foto"
+                  src={u.imagem}
+                  alt={u.alt}
+                  widths={[640, 960, 1400]}
+                  sizes={u.largo ? '(min-width: 60rem) 91vw, 92vw' : '(min-width: 60rem) 45vw, 92vw'}
+                  quality={86}
+                  loading="lazy"
+                />
+                <div class="legenda">
+                  <h2>{u.nome}</h2>
+                  <p>{u.segmento}</p>
+                </div>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .unidades {
+    padding-bottom: var(--space-2xl);
+  }
+
+  /* No Figma os cards ocupam de 68 a 1378 — 1310px de banda, com o mesmo
+     gutter do header. É isso que dá 640px a cada card; no contêiner padrão
+     eles encolhiam para 558px. */
+  .faixa {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.72vw, 4.25rem);
+  }
+
+  ul {
+    display: grid;
+    /* 640,09 × 380,91 com 29,8px de intervalo, medidos no Figma. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2.07vw, 1.86rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .is-largo {
+    grid-column: 1 / -1;
+  }
+
+  .card {
+    position: relative;
+    aspect-ratio: 640 / 381;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .is-largo .card {
+    aspect-ratio: 1310 / 381;
+  }
+
+  .foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* O nome fica sobre a foto: sem este véu ele some num céu claro. */
+  .legenda {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 6rem 15.6% clamp(1.5rem, 3.1vw, 2.8rem);
+    background: linear-gradient(to top, rgb(20 16 16 / 0.72), rgb(20 16 16 / 0) 100%);
+    color: var(--c-white);
+  }
+
+  .legenda h2 {
+    font-size: clamp(1.5rem, 2.5vw, 2.25rem); /* 36px em 1440 */
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    text-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  }
+
+  .legenda p {
+    font-family: var(--ff-display);
+    font-weight: 500;
+    font-size: clamp(0.875rem, 1.11vw, 1rem); /* 16px em 1440 */
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    margin-top: 0.35em;
+    text-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  }
+
+  @media (max-width: 48rem) {
+    ul {
+      grid-template-columns: 1fr;
+    }
+
+    .card,
+    .is-largo .card {
+      aspect-ratio: 16 / 11;
+    }
+
+    /* O recuo proporcional do Figma (15,6%) fica exagerado numa tela estreita. */
+    .legenda {
+      padding-inline: 1.25rem;
+      padding-top: 4.5rem;
+    }
+  }
+</style>

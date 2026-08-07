@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import Base from '~/layouts/Base.astro';
+import SectionTitle from '~/components/SectionTitle.astro';
+import NiveisCarousel from '~/components/NiveisCarousel.astro';
+import NoticiaCard from '~/components/NoticiaCard.astro';
+import { niveis, destaques, campanha } from '~/data/home';
+import { site } from '~/data/site';
+import heroImg from '~/assets/hero/Criancas-Correndo-Nacional.webp';
+---
+
+<Base titulo={site.nome} headerVariant="overlay">
+  {/* ---------- Hero ---------- */}
+  <section class="hero" aria-labelledby="hero-frase">
+    <Image
+      class="hero-foto"
+      src={heroImg}
+      alt="Crianças correndo e sorrindo no gramado do Colégio Nacional"
+      widths={[640, 960, 1440, 1920, 2560]}
+      sizes="100vw"
+      quality={82}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero-scrim"></div>
+    <div class="hero-conteudo">
+      {/* É o h1 da home: a frase é a tese da página, não há outro título. */}
+      <h1 class="frase" id="hero-frase">
+        Uma escola que respeita e valoriza o aluno <em>em todas</em> as suas fases de
+        desenvolvimento
+      </h1>
+    </div>
+  </section>
+
+  {/* ---------- Campanha ativa ---------- */}
+  <section class="section campanha" aria-labelledby="campanha-titulo">
+    <div class="container">
+      <SectionTitle lead={campanha.titulo} tone="accent" align="center" id="campanha-titulo" />
+      <p class="campanha-texto">{campanha.texto}</p>
+    </div>
+    <div class="campanha-midia">
+      <p>Área da campanha em destaque</p>
+      <span>Imagem ou vídeo publicado pelo colégio no painel de conteúdo.</span>
+    </div>
+  </section>
+
+  {/* ---------- Níveis de ensino ---------- */}
+  <section class="section niveis" aria-labelledby="niveis-titulo">
+    <div class="container">
+      <SectionTitle
+        lead="Nossos níveis"
+        accent="de ensino"
+        align="center"
+        id="niveis-titulo"
+      />
+    </div>
+    <NiveisCarousel niveis={niveis} labelledby="niveis-titulo" />
+  </section>
+
+  {/* ---------- Fique por dentro ---------- */}
+  <section class="section dentro" aria-labelledby="dentro-titulo">
+    <div class="container">
+      <SectionTitle lead="Fique por" accent="dentro" accentFirst id="dentro-titulo" />
+
+      <div class="grupos">
+        {
+          destaques.map((grupo) => (
+            <section class="grupo" aria-label={`Destaques de ${grupo.mes}`}>
+              <h3 class="mes">{grupo.mes}</h3>
+              <ul class="cards">
+                {grupo.itens.map((item) => (
+                  <li>
+                    <NoticiaCard item={item} as="h4" />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    /* Sobe sob o header sobreposto. */
+    margin-top: calc(var(--header-h) * -1);
+    /* 645px em 1440 — altura do hero no Figma. Ancorado na largura, não na
+       altura da janela, para a proporção não mudar entre monitores. */
+    min-height: clamp(26rem, 44.8vw, 45rem);
+    display: flex;
+    align-items: flex-end;
+    /* 64px abaixo do card, como no Figma (card 444→581 num hero de 645). */
+    padding-block: var(--space-2xl) clamp(1.5rem, 4.44vw, 4rem);
+    isolation: isolate;
+  }
+
+  .hero-foto {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Enquadra o grupo de crianças: em `bottom` a foto corta nos joelhos. */
+    object-position: center 60%;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-hero-scrim);
+  }
+
+  .hero-conteudo {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+  }
+
+  /* O card encosta na borda direita da tela — no Figma ele sangra para fora
+     do quadro, então os cantos da direita não são arredondados. Não há
+     desfoque: é só um véu translúcido, a foto atrás continua nítida. */
+  .frase {
+    width: min(37.6rem, 100%);
+    font-family: var(--ff-display);
+    font-weight: 600;
+    font-size: var(--fs-lead);
+    line-height: 1.12;
+    text-align: right;
+    color: var(--c-white);
+    background: var(--c-panel);
+    border-radius: 21px 0 0 21px;
+    padding: clamp(1rem, 1.95vw, 1.75rem) clamp(1.5rem, 5.97vw, 5.375rem)
+      clamp(1rem, 1.95vw, 1.75rem) clamp(1.25rem, 1.74vw, 1.563rem);
+  }
+
+  .frase em {
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  @media (max-width: 48rem) {
+    .hero-conteudo {
+      justify-content: stretch;
+      padding-inline: var(--gutter);
+    }
+
+    .frase {
+      width: 100%;
+      text-align: left;
+      border-radius: var(--r-sm);
+      padding: 1rem 1.25rem;
+    }
+  }
+
+  /* ---------- Campanha ---------- */
+  .campanha-texto {
+    /* 1095px de largura e 24px no Figma. */
+    max-width: 68.5rem;
+    margin: var(--space-md) auto 0;
+    text-align: center;
+    font-size: clamp(1.0625rem, 1.67vw, 1.5rem);
+  }
+
+  /* Quase sangria: 1384 de 1440 no Figma — sobra só uma folga de 21px. */
+  .campanha-midia {
+    display: grid;
+    place-content: center;
+    gap: 0.35rem;
+    text-align: center;
+    width: min(96.1vw, 1384px);
+    margin: var(--space-xl) auto 0;
+    aspect-ratio: 1384 / 483;
+    border-radius: var(--r-xl);
+    background: var(--c-grey-300);
+    color: color-mix(in srgb, var(--c-brown) 65%, transparent);
+    padding: var(--space-lg);
+  }
+
+  .campanha-midia p {
+    font-family: var(--ff-display);
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+  }
+
+  .campanha-midia span {
+    font-size: var(--fs-small);
+  }
+
+  /* ---------- Níveis ---------- */
+  .niveis {
+    padding-bottom: 0;
+  }
+
+  .niveis .container {
+    margin-bottom: var(--space-lg);
+  }
+
+  /* ---------- Fique por dentro ---------- */
+  .grupos {
+    display: flex;
+    flex-wrap: wrap;
+    /* No Figma os três cards ficam quase equidistantes; um respiro maior
+       entre os meses do que entre os cards basta para ler o agrupamento. */
+    gap: var(--space-xl) var(--space-lg);
+    margin-top: var(--space-lg);
+  }
+
+  .mes {
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    color: var(--c-grey);
+    margin-bottom: var(--space-md);
+  }
+
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 303px no Figma; o card em si vive em NoticiaCard.astro. */
+  .cards li {
+    width: clamp(13rem, 21vw, 19rem);
+  }
+
+  @media (max-width: 40rem) {
+    .grupos {
+      gap: var(--space-lg);
+    }
+    .cards li {
+      width: 100%;
+      max-width: 22rem;
+    }
+  }
+</style>

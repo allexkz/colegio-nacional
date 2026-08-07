@@ -1,0 +1,93 @@
+/* ===========================================================================
+   Design tokens — Colégio Nacional
+   Extraídos do Figma "SITE NACIONAL" (canvas de referência: 1440px).
+   Onde o wireframe era inconsistente (gutters de 21/68/132/188px na mesma
+   página) os valores foram normalizados numa escala única. Está anotado.
+   =========================================================================== */
+
+:root {
+  /* --- Cor ---------------------------------------------------------------
+     A marca opera em dois vermelhos distintos: o vermelho cheio do rodapé e
+     um bordô mais dessaturado usado nos títulos. Não são intercambiáveis. */
+  --c-red: #9f1a1a;          /* rodapé, superfícies de marca */
+  --c-red-accent: #893535;   /* metade em destaque dos títulos */
+  --c-brown: #4b3434;        /* texto e metade "calma" dos títulos */
+  --c-grey: #7c7c7c;         /* rótulos secundários (meses) */
+  --c-grey-100: #eaeaea;
+  --c-grey-200: #ededed;     /* faixa do carrossel */
+  --c-grey-300: #d9d9d9;
+  --c-panel: rgb(217 217 217 / 0.34); /* painel de texto sobre foto */
+  --c-white: #fff;
+  --c-ink: #1e1e1e;        /* menu e logo nas páginas internas */
+
+  --c-hero-scrim: rgb(33 32 32 / 0.49);
+  --c-pill: rgb(45 51 41 / 0.71);
+
+  /* --- Tipografia --------------------------------------------------------
+     Alumni Sans (condensada) carrega a personalidade: títulos, navegação,
+     rodapé. Anek Latin faz o texto corrido — a condensada é ilegível em
+     parágrafos longos. */
+  --ff-display: 'Alumni Sans', 'Arial Narrow', sans-serif;
+  --ff-body: 'Anek Latin Variable', 'Anek Latin', system-ui, sans-serif;
+  /* Terceira família, usada só nos cards da página Projetos — é o que o
+     Figma especifica ali. Carregada apenas nos pesos 400 e 600. */
+  --ff-alt: 'Saira', system-ui, sans-serif;
+
+  /* Escala fluida. O segundo valor reproduz o Figma em 1440px; o primeiro
+     é a versão mobile, que o Figma não define. */
+  --fs-display: clamp(2.75rem, 5.36vw, 4.83rem); /* 44 → 77 */
+  --fs-card: clamp(2.25rem, 4.02vw, 3.62rem);    /* 36 → 58 */
+  --fs-h2: clamp(1.75rem, 3.33vw, 3rem);         /* 28 → 48 */
+  --fs-h3: clamp(1.375rem, 2.5vw, 2.25rem);      /* 22 → 36 */
+  --fs-lead: clamp(1.375rem, 2.5vw, 2.25rem);    /* 22 → 36 */
+  --fs-body-lg: clamp(1.0625rem, 1.53vw, 1.375rem); /* 17 → 22 */
+  --fs-body: clamp(1rem, 1.39vw, 1.25rem);       /* 16 → 20 */
+  --fs-nav: clamp(1rem, 1.67vw, 1.5rem);         /* 16 → 24 */
+  --fs-small: clamp(0.875rem, 1.11vw, 1rem);     /* 14 → 16 */
+  --fs-pill: clamp(1.15rem, 2.29vw, 2.06rem);    /* 18 → 33 */
+
+  /* Alumni Sans é estreita e alta: precisa de entrelinha curta nos títulos
+     e de tracking positivo nos rótulos pequenos em caixa alta. */
+  --lh-display: 0.92;
+  --lh-tight: 1.05;
+  --lh-body: 1.5;
+  --ls-caps: 0.02em;
+
+  /* --- Layout ------------------------------------------------------------ */
+  --w-content: 1280px;
+  --w-prose: 68ch;      /* medida de leitura confortável */
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+
+  /* --- Ritmo vertical ---------------------------------------------------- */
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: clamp(3rem, 5vw, 4.5rem);
+  /* O Figma respira ~130px entre seções. Como o padding conta em cima e
+     embaixo, cada lado vale metade disso. */
+  --space-2xl: clamp(2.5rem, 4.5vw, 4.25rem);
+
+  /* --- Forma ------------------------------------------------------------- */
+  --r-sm: 12px;
+  --r-md: 25px;
+  --r-lg: 32px;
+  --r-xl: 54px;
+  --r-pill: 999px;
+
+  --shadow-card: 0 5px 6px 1px rgb(0 0 0 / 0.35);
+  --shadow-pill: 0 4px 5px rgb(0 0 0 / 0.25);
+  --shadow-text: 0 4px 7px rgb(26 49 18 / 0.38);
+
+  --header-h: 7rem;
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* No celular o header ocupava 112px de uma tela de 844 — quase 14% só de
+   cabeçalho antes de qualquer conteúdo. */
+@media (max-width: 62rem) {
+  :root {
+    --header-h: 4.5rem;
+  }
+}

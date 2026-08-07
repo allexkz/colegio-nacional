@@ -1,0 +1,18 @@
+# dependências
+node_modules/
+
+# build do Astro
+site/dist/
+site/.astro/
+
+# saídas de verificação visual
+site/shots/
+
+# masters não comprimidos e material de referência (ficam só na máquina)
+images/
+planning/
+
+# sistema
+.DS_Store
+Thumbs.db
+*.log

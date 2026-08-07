@@ -1,0 +1,325 @@
+---
+import { Image } from 'astro:assets';
+import type { Nivel } from '~/data/home';
+
+interface Props {
+  niveis: Nivel[];
+  labelledby: string;
+}
+
+const { niveis, labelledby } = Astro.props;
+---
+
+<div class="wrap">
+  <button class="seta is-prev" type="button" data-carousel-prev aria-label="Ver níveis anteriores">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 8 12l7.5 8" /></svg>
+  </button>
+
+  <ul class="trilho" data-carousel-track tabindex="0" role="group" aria-labelledby={labelledby}>
+    {
+      niveis.map((nivel) => (
+        <li class="item">
+          {/* draggable=false: sem isso o arraste nativo de link/imagem
+              sequestra o ponteiro e o carrossel trava ao puxar de cima do card. */}
+          <a class="card" href={nivel.href} draggable="false">
+            {/* Halo desfocado do Figma. Versão minúscula: o blur come o detalhe. */}
+            <Image class="halo" src={nivel.imagem} alt="" width={80} aria-hidden="true" loading="lazy" draggable="false" />
+            <Image
+              class="foto"
+              src={nivel.imagem}
+              alt={nivel.alt}
+              widths={[480, 700, 960]}
+              sizes="(min-width: 62rem) 32vw, (min-width: 40rem) 46vw, 78vw"
+              quality={88}
+              loading="lazy"
+              draggable="false"
+            />
+            <div class="conteudo">
+              <h3 class="titulo">
+                {nivel.titulo.map((linha) => (
+                  <span>{linha}</span>
+                ))}
+              </h3>
+              <span class="pill">Saiba mais</span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <button class="seta is-next" type="button" data-carousel-next aria-label="Ver próximos níveis">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4 16 12l-7.5 8" /></svg>
+  </button>
+</div>
+
+<script>
+  const track = document.querySelector<HTMLElement>('[data-carousel-track]');
+  const prev = document.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-carousel-next]');
+  // A faixa inteira captura o arrasto, não só o trilho — puxar da margem
+  // cinza também move o carrossel.
+  const zona = track?.closest<HTMLElement>('.wrap') ?? track;
+
+  if (track && prev && next && zona) {
+    const passo = () => {
+      const item = track.querySelector<HTMLElement>('.item');
+      return item ? item.getBoundingClientRect().width + 28 : track.clientWidth * 0.8;
+    };
+
+    const mover = (dir: number) => track.scrollBy({ left: dir * passo(), behavior: 'smooth' });
+    prev.addEventListener('click', () => mover(-1));
+    next.addEventListener('click', () => mover(1));
+
+    // Desativa as setas nas extremidades em vez de deixá-las clicáveis sem efeito.
+    const sincronizar = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+    };
+    track.addEventListener('scroll', sincronizar, { passive: true });
+    window.addEventListener('resize', sincronizar);
+    sincronizar();
+
+    // --- Arrastar com o mouse -------------------------------------------
+    // O toque já rola nativamente; isto é só para ponteiro fino.
+    let arrastando = false;
+    let xInicial = 0;
+    let scrollInicial = 0;
+    let percorrido = 0;
+
+    // Links e imagens são arrastáveis por padrão: o drag nativo do navegador
+    // interrompe o fluxo de pointermove e o carrossel trava no primeiro pixel.
+    zona.addEventListener('dragstart', (e) => e.preventDefault());
+
+    zona.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      arrastando = true;
+      percorrido = 0;
+      xInicial = e.clientX;
+      scrollInicial = track.scrollLeft;
+      track.classList.add('is-arrastando');
+    });
+
+    zona.addEventListener('pointermove', (e) => {
+      if (!arrastando) return;
+      const dx = e.clientX - xInicial;
+      percorrido = Math.max(percorrido, Math.abs(dx));
+      // A captura garante que o arrasto continue mesmo saindo de cima do card.
+      if (percorrido > 2 && !zona.hasPointerCapture(e.pointerId)) {
+        zona.setPointerCapture(e.pointerId);
+      }
+      track.scrollLeft = scrollInicial - dx;
+    });
+
+    const soltar = () => {
+      if (!arrastando) return;
+      arrastando = false;
+      track.classList.remove('is-arrastando');
+    };
+
+    zona.addEventListener('pointerup', soltar);
+    zona.addEventListener('pointercancel', soltar);
+    zona.addEventListener('pointerleave', soltar);
+
+    // Sem isto, terminar o arrasto sobre um card abriria o link.
+    zona.addEventListener(
+      'click',
+      (e) => {
+        if (percorrido > 6) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+
+    track.querySelectorAll('img').forEach((img) => img.setAttribute('draggable', 'false'));
+  }
+</script>
+
+<style>
+  .wrap {
+    position: relative;
+    background: var(--c-grey-200);
+  }
+
+  .trilho {
+    display: flex;
+    /* 27,7px de intervalo entre cards, como no Figma. */
+    gap: clamp(1rem, 1.93vw, 1.734rem);
+    margin: 0;
+    /* Recuo à esquerda alinhado ao logo do header (68px em 1440). O trilho
+       ocupa a largura toda, então os cards seguem para a direita até a borda
+       da tela — é o que sinaliza que há mais conteúdo para rolar.
+       O respiro vertical de 52px reproduz a faixa de 717px do Figma e é o
+       que impede o card ampliado no hover de ser recortado. */
+    padding: clamp(1.5rem, 3.65vw, 3.28rem) clamp(1.25rem, 4.72vw, 4.25rem);
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* Sem isto o snap cola o primeiro card em x=0 e engole o recuo. */
+    scroll-padding-inline: clamp(1.25rem, 4.72vw, 4.25rem);
+    scrollbar-width: none;
+    cursor: grab;
+    /* Sem isso o arrasto seleciona texto e "carrega" as imagens. */
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .trilho.is-arrastando {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  .trilho::-webkit-scrollbar {
+    display: none;
+  }
+
+  .item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    width: clamp(15rem, 32.36vw, 29.125rem);
+  }
+
+  .card {
+    position: relative;
+    display: block;
+    aspect-ratio: 466 / 612;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    isolation: isolate;
+    transition: scale 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    -webkit-user-drag: none;
+  }
+
+  .card img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    scale: 1.02;
+    box-shadow: 0 10px 22px 2px rgb(0 0 0 / 0.4);
+  }
+
+  .halo {
+    position: absolute;
+    inset: -6%;
+    z-index: -1;
+    width: 112%;
+    height: 112%;
+    object-fit: cover;
+    filter: blur(14px);
+    opacity: 0.85;
+  }
+
+  .foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Gradiente para o título branco ficar legível sobre qualquer foto. */
+  .conteudo {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 4rem 1.25rem 1.75rem;
+    background: linear-gradient(to top, rgb(20 16 16 / 0.75), rgb(20 16 16 / 0) 100%);
+    text-align: center;
+  }
+
+  .titulo {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--fs-card);
+    /* O Figma usa 0.7. Subimos para 0.82 porque em 0.7 o "Ç" de EDUCAÇÃO
+       encosta na linha de baixo — Alumni Sans não reserva espaço p/ cedilha. */
+    line-height: 0.82;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    color: var(--c-white);
+    text-shadow: var(--shadow-text);
+  }
+
+  .pill {
+    font-family: var(--ff-display);
+    font-weight: 500;
+    font-size: var(--fs-pill);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    color: var(--c-white);
+    background: var(--c-pill);
+    box-shadow: var(--shadow-pill);
+    border-radius: var(--r-pill);
+    padding: 0.55em 1.35em 0.45em;
+    backdrop-filter: blur(2px);
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .card:hover .pill,
+  .card:focus-visible .pill {
+    background: var(--c-red);
+  }
+
+  /* --- Setas --- */
+  .seta {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 2;
+    display: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--c-white);
+    color: var(--c-brown);
+    box-shadow: 0 3px 12px rgb(0 0 0 / 0.22);
+    cursor: pointer;
+    transition: opacity 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+
+  .seta svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .seta:hover:not(:disabled) {
+    background: var(--c-red);
+    color: var(--c-white);
+  }
+
+  .seta:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .is-prev {
+    left: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
+  .is-next {
+    right: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
+  @media (min-width: 62rem) {
+    .seta {
+      display: grid;
+    }
+  }
+</style>

@@ -1,0 +1,184 @@
+---
+import { Image } from 'astro:assets';
+import Base from '~/layouts/Base.astro';
+import SectionTitle from '~/components/SectionTitle.astro';
+import fotoQuemSomos from '~/assets/pages/quem-somos.webp';
+
+const missao =
+  'Promover o bem comum por meio da Educação, com o melhor compromisso de ' +
+  'cuidar de si, cuidar do outro, cuidar deste lugar e de valorizar o respeito ' +
+  'à diversidade, o desenvolvimento sustentável, o estímulo à criatividade e a ' +
+  'busca permanente da inovação, referenciada na nossa história e no avanço da ' +
+  'ciência e da tecnologia.';
+---
+
+<Base
+  titulo="Quem somos"
+  descricao="A história do Colégio Nacional, de um barracão com duas salas em 1985 a uma escola de referência em Uberlândia."
+>
+  <div class="container titulo-pagina">
+    <SectionTitle lead="Quem somos" tone="accent" as="h1" id="pagina-titulo" />
+  </div>
+
+  {/* Foto diagonal sobrepondo o painel da missão — a composição de assinatura. */}
+  <section class="causa" aria-labelledby="causa-titulo">
+    <div class="causa-grade">
+      <Image
+        class="causa-foto"
+        src={fotoQuemSomos}
+        alt="Quatro alunos do Colégio Nacional, da Educação Infantil ao Ensino Médio, em faixas diagonais"
+        widths={[540, 1080]}
+        sizes="(min-width: 62rem) 48vw, min(26rem, 92vw)"
+        quality={92}
+        loading="eager"
+      />
+
+      <div class="causa-painel">
+        <h2 class="causa-titulo" id="causa-titulo">
+          Nossa causa, <span>nossa vida</span>
+        </h2>
+        <p class="causa-texto">{missao}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="historia" aria-label="História do colégio">
+    <div class="container">
+      <div class="prose">
+        <p>
+          O Colégio Nacional nasceu em 1985, da vontade de um grupo de professores da cidade de
+          Uberlândia de construir um supletivo para jovens e adultos que desejavam concluir o
+          Ensino Médio. Tudo começou em um barracão – localizado na rua Caiapônia, 89 –, que
+          abrigava duas salas de aula e a percepção visionária entre os fundadores de construir
+          uma escola de referência.
+        </p>
+        <p>
+          Com o sucesso do supletivo, veio o pré-vestibular e, posteriormente, o Ensino Médio, o
+          Fundamental e a Educação Infantil. Uma trajetória de sucesso construída pela convicção
+          de que a Educação de qualidade é o primeiro passo para a construção de um mundo melhor.
+        </p>
+        <p>
+          Uma <strong>escola inovadora</strong>, o Colégio Nacional investe na formação de sua
+          equipe, em ambientes de aprendizagem estimulantes, e está sempre pesquisando o que há de
+          novo em matéria de ensino e aprendizagem, em uma busca constante para aprimorar suas
+          metodologias, sem abrir mão de seus valores.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Nossa causa ---------- */
+  .causa {
+    padding-bottom: var(--space-xl);
+  }
+
+  /* O bloco vai de 58 a 1318 no Figma — 1260px, bem mais largo que o
+     contêiner padrão. Usa a banda de 68px do header, o que dá 1304px e
+     aproxima a foto das bordas. Sendo proporcional, ela cresce na altura junto. */
+  .causa-grade {
+    display: grid;
+    align-items: center;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.72vw, 4.25rem);
+  }
+
+  .causa-foto {
+    width: 100%;
+    height: auto;
+  }
+
+  .causa-painel {
+    background: var(--c-panel);
+    padding: clamp(1.5rem, 3vw, 2.75rem) clamp(1.25rem, 3vw, 3rem);
+    text-align: center;
+  }
+
+  .causa-titulo {
+    font-size: clamp(2.35rem, 5.28vw, 4.75rem); /* 76px em 1440 */
+    color: var(--c-brown);
+  }
+
+  .causa-titulo span {
+    color: var(--c-red-accent);
+  }
+
+  .causa-texto {
+    /* 606px no Figma. */
+    max-width: 38rem;
+    margin: var(--space-md) auto 0;
+    font-size: clamp(1rem, 1.39vw, 1.25rem);
+  }
+
+  /* Sobreposição só quando há largura para ela: proporções medidas no Figma
+     (foto 0→47,4% e painel 35,8%→100% do bloco de conteúdo). */
+  @media (min-width: 62rem) {
+    .causa-grade {
+      grid-template-columns: 1fr;
+    }
+
+    .causa-foto {
+      grid-area: 1 / 1;
+      position: relative;
+      z-index: 1;
+      width: 47.4%;
+    }
+
+    .causa-painel {
+      grid-area: 1 / 1;
+      width: 64.2%;
+      margin-left: 35.8%;
+      /* Recuos medidos no painel do Figma (809px): texto começa a 89px da
+         borda e termina a 27px. Isso faz o bloco avançar ~57px sobre a
+         moldura da foto — de propósito: naquela altura as faixas diagonais
+         já recuaram e a área é transparente. */
+      padding-left: 11%;
+      padding-right: 3.3%;
+    }
+
+    /* Uma linha só, como no desenho. No mobile volta a quebrar normalmente. */
+    .causa-titulo {
+      text-wrap: nowrap;
+    }
+
+    /* 606 de 809 no Figma. */
+    .causa-texto {
+      max-width: 75%;
+    }
+  }
+
+  @media (max-width: 61.99rem) {
+    .causa-foto {
+      max-width: 26rem;
+      margin-inline: auto;
+    }
+
+    .causa-painel {
+      margin-top: calc(var(--space-lg) * -1);
+    }
+  }
+
+  /* ---------- História ---------- */
+  .historia {
+    padding-bottom: var(--space-2xl);
+  }
+
+  .historia .prose {
+    /* Bloco de 1069px justificado a 24px, como no Figma. Sem hifenização:
+       ela quebrava "Educação In-fantil", e o Figma não hifeniza. */
+    max-width: 67rem;
+    margin-inline: auto;
+    font-size: clamp(1.0625rem, 1.67vw, 1.5rem);
+    text-align: justify;
+    hyphens: manual;
+  }
+
+  @media (max-width: 40rem) {
+    .historia .prose {
+      text-align: left;
+    }
+  }
+</style>

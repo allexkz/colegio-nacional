@@ -1,0 +1,74 @@
+---
+/**
+ * Título de seção em duas cores — o dispositivo que se repete em toda a marca.
+ * A cor não é decoração: ela separa o sujeito ("Nossos níveis") do recorte
+ * ("de ensino"), e a metade em destaque é sempre a que carrega a informação
+ * nova. Por isso `accent` alterna de posição entre as seções.
+ */
+interface Props {
+  lead: string;
+  accent?: string;
+  /** Quando true, a metade em destaque vem primeiro. */
+  accentFirst?: boolean;
+  /** Cor de um título de parte única. Vários títulos do Figma são inteiros
+   *  em bordô — "NOME CAMPANHA ATIVA", "QUEM SOMOS". */
+  tone?: 'brown' | 'accent';
+  align?: 'left' | 'center';
+  as?: 'h1' | 'h2';
+  caps?: boolean;
+  id?: string;
+}
+
+const {
+  lead,
+  accent,
+  accentFirst = false,
+  tone = 'brown',
+  align = 'left',
+  as: Tag = 'h2',
+  caps = true,
+  id,
+} = Astro.props;
+---
+
+<Tag class:list={['title', `is-${align}`, { 'is-caps': caps }]} {id}>
+  {
+    accent ? (
+      accentFirst ? (
+        <>
+          <span class="accent">{lead}</span> <span class="lead">{accent}</span>
+        </>
+      ) : (
+        <>
+          <span class="lead">{lead}</span> <span class="accent">{accent}</span>
+        </>
+      )
+    ) : (
+      <span class={tone === 'accent' ? 'accent' : 'lead'}>{lead}</span>
+    )
+  }
+</Tag>
+
+<style>
+  .title {
+    font-size: var(--fs-display);
+    letter-spacing: var(--ls-caps);
+    color: var(--c-brown);
+  }
+
+  .is-caps {
+    text-transform: uppercase;
+  }
+
+  .is-center {
+    text-align: center;
+  }
+
+  .lead {
+    color: var(--c-brown);
+  }
+
+  .accent {
+    color: var(--c-red-accent);
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+import Base from '~/layouts/Base.astro';
+import SectionTitle from '~/components/SectionTitle.astro';
+
+/**
+ * A seção NOTÍCIAS do Figma (10:1104) contém apenas header, o título e o
+ * rodapé — a listagem não foi desenhada. Esta página reproduz isso: nada é
+ * inventado aqui.
+ *
+ * PENDENTE: definir com o cliente o layout da listagem. Existe um padrão
+ * pronto e aprovado no projeto — o card do "Fique por dentro" da home
+ * (`NoticiaCard.astro`), que dá para reaproveitar assim que houver decisão.
+ *
+ * FASE 2: os posts vêm do app Wix Blog.
+ */
+---
+
+<Base titulo="Notícias" descricao="Notícias, eventos e comunicados do Colégio Nacional.">
+  <div class="container titulo-pagina">
+    <SectionTitle lead="Notícias" tone="accent" as="h1" />
+  </div>
+
+  <section class="lista" aria-label="Publicações">
+    <div class="container">
+      <p class="vazio">Em breve, as publicações do colégio aparecem aqui.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Mantém a altura da mancha branca do Figma mesmo sem conteúdo. */
+  .lista {
+    min-height: clamp(14rem, 30vw, 27rem);
+    padding-bottom: var(--space-2xl);
+  }
+
+  .vazio {
+    font-size: var(--fs-body-lg);
+    max-width: var(--w-prose);
+    color: color-mix(in srgb, var(--c-brown) 70%, transparent);
+  }
+</style>

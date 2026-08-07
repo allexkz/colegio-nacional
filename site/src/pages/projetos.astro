@@ -1,0 +1,221 @@
+---
+import { Image } from 'astro:assets';
+import Base from '~/layouts/Base.astro';
+import SectionTitle from '~/components/SectionTitle.astro';
+import heroEducaTe from '~/assets/projetos/educa-te.webp';
+import ilustracao from '~/assets/projetos/ilustracao-projeto.webp';
+
+/** No Figma os três cards repetem a mesma ilustração — é um placeholder. */
+const frentes = [
+  {
+    titulo: 'Naçalê',
+    texto:
+      'A literatura juvenil é valorizada como forma de arte que desperta autoconhecimento, ' +
+      'imaginação, sensibilidade estética, reflexão e autoconsciência, ampliando repertórios ' +
+      'e fortalecendo a formação sensível e crítica dos estudantes.',
+  },
+  {
+    titulo: 'Inglês',
+    texto:
+      'A aprendizagem do inglês no Colégio Nacional segue uma abordagem antropológica que ' +
+      'valoriza o sujeito em seu contexto social, cultural e linguístico. O programa amplia ' +
+      'horizontes culturais, promove consciência intercultural e fortalece a identidade dos ' +
+      'estudantes, estimulando a criticidade e a inserção social.',
+  },
+  {
+    titulo: 'Socioemocional',
+    texto:
+      'O Programa Socioemocional do Colégio Nacional integra o acolhimento ao dia a dia ' +
+      'escolar, desenvolvendo competências essenciais como convivência, autonomia e gestão ' +
+      'das emoções. Um olhar atento que fortalece a saúde mental, estimula a colaboração e ' +
+      'prepara cada estudante para os desafios do futuro com equilíbrio e confiança.',
+  },
+];
+---
+
+<Base
+  titulo="Projetos"
+  descricao="Os projetos do Colégio Nacional: EDUCA-TE, Naçalê, Inglês e Socioemocional, presentes em todos os níveis de ensino."
+>
+  <div class="container titulo-pagina">
+    <SectionTitle lead="Projetos" tone="accent" as="h1" />
+  </div>
+
+  {/* Hero sangrado com o selo montado sobre a borda inferior. */}
+  <section class="destaque" aria-labelledby="educate-titulo">
+    <Image
+      class="destaque-foto"
+      src={heroEducaTe}
+      alt="Crianças agachadas mexendo na terra durante atividade ao ar livre"
+      widths={[900, 1440, 1920]}
+      sizes="100vw"
+      quality={82}
+      loading="eager"
+    />
+    <h2 class="selo" id="educate-titulo">Educa-te</h2>
+  </section>
+
+  <section class="section intro" aria-label="Sobre o EDUCA-TE">
+    <div class="container">
+      <p>
+        Programa que desenvolve habilidades socioemocionais e éticas, promovendo autoconsciência,
+        empatia, autorregulação e relacionamentos interpessoais saudáveis. A proposta incentiva o
+        engajamento comunitário e global, fortalecendo atitudes inclusivas, colaborativas e
+        responsáveis no convívio escolar e social.
+      </p>
+    </div>
+  </section>
+
+  <section class="frentes" aria-label="Frentes do projeto">
+    <div class="faixa-cards">
+      <ul>
+        {
+          frentes.map((f) => (
+            <li class="card">
+              <Image
+                class="card-arte"
+                src={ilustracao}
+                alt=""
+                width={880}
+                quality={86}
+                loading="lazy"
+              />
+              <div class="card-corpo">
+                <h3>{f.titulo}</h3>
+                <p>{f.texto}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero + selo ---------- */
+  .destaque {
+    --selo-h: clamp(4.25rem, 8.26vw, 7.44rem);
+    position: relative;
+    /* 1440×564 no Figma. */
+    aspect-ratio: 1440 / 564;
+    /* Metade do selo desce para fora da foto: a margem precisa somar essa
+       sobra, senão ele monta no parágrafo seguinte. */
+    margin-bottom: calc(var(--selo-h) / 2 + clamp(1.25rem, 3.13vw, 2.8rem));
+  }
+
+  .destaque-foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .selo {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 50%;
+    display: grid;
+    place-items: center;
+    /* 562×119 no Figma. */
+    width: min(39rem, 86vw);
+    min-height: var(--selo-h);
+    padding: 0.35em 1em;
+    background: var(--c-red);
+    border-radius: 12px;
+    color: var(--c-white);
+    font-size: clamp(1.65rem, 5.36vw, 4.83rem);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    text-align: center;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+  }
+
+  /* ---------- Intro ---------- */
+  .intro {
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .intro p {
+    /* 1019px de largura no Figma. */
+    max-width: 64rem;
+    margin-inline: auto;
+    text-align: center;
+    /* 32px em Anek Latin, como no Figma. */
+    font-size: clamp(1.125rem, 2.22vw, 2rem);
+    line-height: 1.28;
+  }
+
+  /* ---------- Cards ---------- */
+  .frentes {
+    padding-bottom: var(--space-2xl);
+  }
+
+  /* Os cards ocupam quase toda a largura no Figma (40px de folga), mais que
+     o contêiner padrão — é o que dá 440px a cada um. */
+  .faixa-cards {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 2.78vw, 2.5rem);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: #f7f7f7;
+    border-radius: 17.2px;
+    overflow: hidden;
+  }
+
+  .card-arte {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 439 / 270;
+    object-fit: cover;
+  }
+
+  .card-corpo {
+    /* 28px de recuo interno, medidos no Figma. */
+    padding: clamp(1.25rem, 1.94vw, 1.75rem);
+  }
+
+  /* Os cards de Projetos usam Saira — é o que o Figma especifica só aqui. */
+  .card h3 {
+    font-family: var(--ff-alt);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.22vw, 2rem); /* 32px */
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--c-red-accent);
+  }
+
+  .card p {
+    font-family: var(--ff-alt);
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: -0.03em;
+    color: #373737;
+    margin-top: clamp(0.75rem, 1.4vw, 1.25rem);
+  }
+
+  @media (max-width: 60rem) {
+    ul {
+      grid-template-columns: 1fr;
+      max-width: 28rem;
+      margin-inline: auto;
+    }
+  }
+</style>

@@ -1,0 +1,251 @@
+---
+import { Image } from 'astro:assets';
+import { nav, site } from '~/data/site';
+import logoLight from '~/assets/brand/logo-nacional.png';
+import logoDark from '~/assets/brand/logo-nacional-dark.png';
+
+interface Props {
+  /** `overlay` flutua sobre o hero da home; `solid` é o padrão das internas. */
+  variant?: 'overlay' | 'solid';
+}
+
+const { variant = 'solid' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const logo = variant === 'overlay' ? logoLight : logoDark;
+---
+
+<header class:list={['header', `is-${variant}`, { 'on-dark': variant === 'overlay' }]}>
+  <div class="bar container">
+    <a class="brand" href="/" aria-label={`${site.nome} — página inicial`}>
+      <Image src={logo} alt="" width={277} densities={[1, 2]} loading="eager" />
+    </a>
+
+    <button
+      class="toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu-principal"
+      data-menu-toggle
+    >
+      <span class="visually-hidden">Abrir menu</span>
+      <span class="bars" aria-hidden="true"></span>
+    </button>
+
+    <nav class="nav" id="menu-principal" aria-label="Navegação principal">
+      <ul>
+        {
+          nav.map((item) => {
+            const current = path === item.href || path.startsWith(`${item.href}/`);
+            return (
+              <li>
+                <a href={item.href} aria-current={current ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const header = document.querySelector<HTMLElement>('.header');
+
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    toggle.querySelector('.visually-hidden')!.textContent = open ? 'Abrir menu' : 'Fechar menu';
+    header?.classList.toggle('is-open', !open);
+    document.body.style.overflow = !open ? 'hidden' : '';
+  });
+
+  // Um header sobreposto fica ilegível assim que a foto sai de baixo dele.
+  if (header?.classList.contains('is-overlay')) {
+    const sentinel = document.createElement('div');
+    sentinel.style.cssText = 'position:absolute;top:60vh;height:1px;width:1px;';
+    document.body.prepend(sentinel);
+    new IntersectionObserver(
+      ([entry]) => header.classList.toggle('is-stuck', !entry.isIntersecting),
+      { threshold: 0 },
+    ).observe(sentinel);
+  }
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+
+  .is-overlay {
+    background: transparent;
+    color: var(--c-white);
+  }
+
+  /* Ao rolar, o header sobreposto ganha fundo — senão o menu branco some
+     assim que o conteúdo claro passa por baixo. */
+  .is-overlay.is-stuck {
+    background: var(--c-red);
+    box-shadow: 0 2px 16px rgb(0 0 0 / 0.18);
+  }
+
+  .is-solid {
+    background: var(--c-white);
+    color: var(--c-ink);
+  }
+
+  /* O header usa gutter de 68px em 1440 — mais largo que o container padrão,
+     senão o menu não alcança a borda como no Figma. */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: var(--header-h);
+    padding-block: var(--space-sm);
+    max-width: 1440px;
+    padding-inline: clamp(1.25rem, 4.72vw, 4.25rem);
+  }
+
+  .brand img {
+    /* 277px em 1440 — medida do Figma. */
+    width: clamp(9.5rem, 19.24vw, 17.3rem);
+    height: auto;
+  }
+
+  .nav ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 1.7vw, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav a {
+    display: block;
+    font-family: var(--ff-display);
+    font-weight: 700;
+    font-size: var(--fs-nav);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    padding: 0.4em 0.15em;
+    position: relative;
+  }
+
+  /* Sublinhado que cresce a partir da esquerda — leve, sem deslocar o texto. */
+  .nav a::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.15em;
+    bottom: 0.15em;
+    height: 2px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.25s var(--ease);
+  }
+
+  .nav a:hover::after,
+  .nav a:focus-visible::after,
+  .nav a[aria-current='page']::after {
+    scale: 1 1;
+  }
+
+  .is-solid .nav a {
+    color: var(--c-ink);
+  }
+
+  .toggle {
+    display: none;
+    background: none;
+    border: 0;
+    padding: 0.75rem;
+    cursor: pointer;
+  }
+
+  .bars,
+  .bars::before,
+  .bars::after {
+    display: block;
+    width: 26px;
+    height: 2.5px;
+    background: currentColor;
+    transition: translate 0.25s var(--ease), rotate 0.25s var(--ease), opacity 0.2s;
+  }
+
+  .bars::before,
+  .bars::after {
+    content: '';
+    position: relative;
+  }
+
+  .bars::before {
+    top: -8px;
+  }
+
+  .bars::after {
+    top: 5.5px;
+  }
+
+  .header.is-open .bars {
+    background: transparent;
+  }
+
+  .header.is-open .bars::before {
+    translate: 0 8px;
+    rotate: 45deg;
+  }
+
+  .header.is-open .bars::after {
+    translate: 0 -5.5px;
+    rotate: -45deg;
+  }
+
+  @media (max-width: 62rem) {
+    .toggle {
+      display: block;
+    }
+
+    .nav {
+      position: fixed;
+      inset: var(--header-h) 0 0;
+      background: var(--c-red);
+      color: var(--c-white);
+      padding: var(--space-lg) var(--gutter);
+      translate: 0 -100%;
+      opacity: 0;
+      visibility: hidden;
+      transition: translate 0.3s var(--ease), opacity 0.3s var(--ease), visibility 0.3s;
+      overflow-y: auto;
+    }
+
+    .header.is-open .nav {
+      translate: 0 0;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .bar {
+      padding-block: 0.5rem;
+    }
+
+    .nav ul {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .is-solid .nav a,
+    .nav a {
+      color: var(--c-white);
+      font-size: 1.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import type { Destaque } from '~/data/home';
+
+interface Props {
+  item: Destaque;
+  /** Nível do título, para a hierarquia da página onde o card entra. */
+  as?: 'h2' | 'h3' | 'h4';
+  /** Larguras servidas ao navegador — depende do grid de cada página. */
+  sizes?: string;
+}
+
+const {
+  item,
+  as: Tag = 'h3',
+  sizes = '(min-width: 62rem) 21vw, (min-width: 40rem) 40vw, 88vw',
+} = Astro.props;
+
+const externo = item.href.startsWith('http');
+---
+
+<a
+  class="card"
+  href={item.href}
+  target={externo ? '_blank' : undefined}
+  rel={externo ? 'noopener noreferrer' : undefined}
+>
+  <Image
+    class="card-foto"
+    src={item.imagem}
+    alt={item.alt}
+    widths={[320, 480, 640]}
+    sizes={sizes}
+    quality={90}
+    loading="lazy"
+    style={item.fundo ? `background-color:${item.fundo}` : undefined}
+  />
+  <Tag>{item.titulo}</Tag>
+  <p>{item.resumo}</p>
+</a>
+
+<style>
+  .card {
+    display: block;
+  }
+
+  .card-foto {
+    width: 100%;
+    height: auto;
+    /* 303×338 no Figma. */
+    aspect-ratio: 303 / 338;
+    object-fit: cover;
+    border-radius: var(--r-md);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.14);
+    transition: scale 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+
+  .card:hover .card-foto,
+  .card:focus-visible .card-foto {
+    scale: 1.03;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
+  }
+
+  .card :global(h2),
+  .card :global(h3),
+  .card :global(h4) {
+    font-size: var(--fs-h3);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    color: var(--c-brown);
+    margin-top: var(--space-sm);
+  }
+
+  .card p {
+    font-size: var(--fs-small);
+    color: color-mix(in srgb, var(--c-brown) 80%, transparent);
+    margin-top: 0.15rem;
+  }
+</style>

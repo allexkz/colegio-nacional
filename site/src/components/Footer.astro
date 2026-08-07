@@ -1,0 +1,202 @@
+---
+import { Image } from 'astro:assets';
+import { unidades, contato, site } from '~/data/site';
+import logo from '~/assets/brand/logo-nacional.png';
+
+import pinIcon from '~/assets/icons/pin-local.svg?raw';
+import facebookIcon from '~/assets/icons/facebook.svg?raw';
+import instagramIcon from '~/assets/icons/instagram.svg?raw';
+import whatsappIcon from '~/assets/icons/whatsapp.svg?raw';
+
+const canais = [
+  { icon: facebookIcon, label: contato.facebook, href: contato.facebookHref, nome: 'Facebook' },
+  { icon: instagramIcon, label: contato.instagram, href: contato.instagramHref, nome: 'Instagram' },
+  { icon: whatsappIcon, label: contato.telefone, href: contato.whatsappHref, nome: 'WhatsApp' },
+];
+---
+
+<footer class="footer on-dark">
+  <div class="faixa">
+    <a class="brand" href="/" aria-label={`${site.nome} — página inicial`}>
+      <Image src={logo} alt="" width={383} densities={[1, 2]} loading="lazy" />
+    </a>
+
+    <section class="block" aria-labelledby="rodape-unidades">
+      <h2 class="rotulo" id="rodape-unidades">
+        <span class="icone" set:html={pinIcon} /> Localizações
+      </h2>
+      <ul class="unidades">
+        {
+          unidades.map((u) => (
+            <li>
+              {u.segmento && <span class="segmento">{u.segmento}</span>}
+              <span class="nome">{u.nome}</span>
+              <span class="endereco">{u.endereco}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="block canais-bloco" aria-labelledby="rodape-contato">
+      <h2 class="visually-hidden" id="rodape-contato">Contato e redes sociais</h2>
+      <ul class="canais">
+        {
+          canais.map((c) => (
+            <li>
+              <a href={c.href} target="_blank" rel="noopener noreferrer">
+                <span class="icone" set:html={c.icon} />
+                <span>{c.label}</span>
+                <span class="visually-hidden">({c.nome}, abre em nova aba)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</footer>
+
+<style>
+  /* O rodapé do Figma tem 359px de altura em 1440 — é horizontal e compacto.
+     Toda a métrica abaixo existe para não deixá-lo crescer na vertical. */
+  .footer {
+    background: var(--c-red);
+    color: var(--c-white);
+    padding-block: clamp(2.25rem, 4.17vw, 3.75rem);
+  }
+
+  .faixa {
+    display: grid;
+    gap: var(--space-lg) clamp(1.5rem, 3.7vw, 3.3rem);
+    grid-template-columns: 1fr;
+    align-items: center;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 9.2vw, 8.25rem);
+  }
+
+  @media (min-width: 60rem) {
+    .faixa {
+      /* logo 383 · unidades 480 · contato 357, medidos no Figma */
+      grid-template-columns: minmax(0, 383fr) minmax(0, 480fr) max-content;
+    }
+  }
+
+  .brand img {
+    width: clamp(13rem, 26.6vw, 23.94rem);
+    height: auto;
+  }
+
+  .rotulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--ff-display);
+    font-size: var(--fs-nav);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    line-height: 1;
+    margin-bottom: clamp(0.75rem, 1.11vw, 1rem);
+  }
+
+  .icone {
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .rotulo .icone {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  .icone :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Duas colunas preenchidas de cima para baixo: a ordem do array define o
+     arranjo, então três itens caem na primeira coluna e dois na segunda. */
+  .unidades {
+    display: grid;
+    grid-template-columns: 1fr;
+    /* No Figma os blocos quase se encostam — ~4px entre um e outro. */
+    gap: clamp(0.5rem, 0.63vw, 0.56rem) clamp(1rem, 2.9vw, 2.6rem);
+  }
+
+  @media (min-width: 34rem) {
+    .unidades {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, auto);
+      grid-auto-flow: column;
+    }
+  }
+
+  .unidades li {
+    display: flex;
+    flex-direction: column;
+    max-width: 15rem;
+  }
+
+  .segmento {
+    font-family: var(--ff-display);
+    font-size: clamp(0.75rem, 0.96vw, 0.87rem);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    line-height: 1.15;
+  }
+
+  .nome {
+    font-family: var(--ff-display);
+    font-size: clamp(1.05rem, 1.44vw, 1.3rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    line-height: 1.05;
+  }
+
+  .endereco {
+    font-size: clamp(0.75rem, 0.96vw, 0.87rem);
+    line-height: 1.22;
+    margin-top: 0.1rem;
+  }
+
+  .canais {
+    display: grid;
+    gap: clamp(0.4rem, 0.9vw, 0.75rem);
+  }
+
+  .canais a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--ff-display);
+    font-size: var(--fs-nav);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    line-height: 1;
+    padding: 0.2rem 0;
+    white-space: nowrap;
+    transition: opacity 0.2s var(--ease);
+  }
+
+  .canais .icone {
+    width: clamp(1.75rem, 2.5vw, 2.25rem);
+    height: clamp(1.75rem, 2.5vw, 2.25rem);
+  }
+
+  .canais a:hover {
+    opacity: 0.75;
+  }
+</style>

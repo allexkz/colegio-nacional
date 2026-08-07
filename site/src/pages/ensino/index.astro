@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import Base from '~/layouts/Base.astro';
+import SectionTitle from '~/components/SectionTitle.astro';
+import { niveisEnsino } from '~/data/ensino';
+import { niveis as niveisHome } from '~/data/home';
+
+/**
+ * NÃO EXISTE NO FIGMA. O menu aponta para /ensino, mas o desenho só tem as
+ * cinco subpáginas. Esta índice usa exatamente o card do carrossel da home —
+ * um padrão já aprovado — em vez de inventar um layout novo.
+ *
+ * Se o cliente preferir, "Ensino" pode virar um submenu suspenso no header e
+ * esta página deixa de existir.
+ */
+const cards = niveisEnsino.map((nivel) => ({
+  ...nivel,
+  // Reaproveita as fotos verticais do carrossel, que já enquadram cada nível.
+  capa: niveisHome.find((n) => n.href === `/ensino/${nivel.slug}`),
+}));
+---
+
+<Base
+  titulo="Ensino"
+  descricao="Da Educação Infantil ao Pré-Vestibular: os cinco níveis de ensino do Colégio Nacional."
+>
+  <div class="container titulo-pagina">
+    <SectionTitle lead="Ensino" tone="accent" as="h1" />
+  </div>
+
+  <section class="niveis" aria-label="Níveis de ensino">
+    <div class="faixa">
+      <ul>
+        {
+          cards.map((nivel) => (
+            <li>
+              <a class="card" href={`/ensino/${nivel.slug}`} draggable="false">
+                {nivel.capa && (
+                  <Image
+                    class="foto"
+                    src={nivel.capa.imagem}
+                    alt={nivel.capa.alt}
+                    widths={[480, 700, 960]}
+                    sizes="(min-width: 62rem) 22vw, (min-width: 40rem) 45vw, 88vw"
+                    quality={88}
+                    loading="lazy"
+                    draggable="false"
+                  />
+                )}
+                <div class="conteudo">
+                  <h2 class="titulo">{nivel.curto}</h2>
+                  <span class="pill">Saiba mais</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .niveis {
+    padding-bottom: var(--space-2xl);
+  }
+
+  /* Sem teto de largura: a banda acompanha a tela, então em monitores
+     grandes os cards crescem junto em vez de ficarem espremidos no centro. */
+  .faixa {
+    width: 100%;
+    padding-inline: clamp(1.25rem, 2.78vw, 2.5rem);
+  }
+
+  /* Abaixo de ~1200px vira faixa deslizável — melhor do que empilhar e
+     obrigar o visitante a rolar a página toda para ver os níveis. */
+  ul {
+    display: flex;
+    gap: clamp(0.75rem, 1.25vw, 1.25rem);
+    margin: 0;
+    /* O card cresce no hover: sem esta folga o overflow o recorta em cima,
+       embaixo e nas laterais — mesmo problema que o carrossel já teve. */
+    padding: 0.75rem 0 1.25rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: clamp(1.25rem, 2.78vw, 2.5rem);
+    scrollbar-width: none;
+  }
+
+  ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    width: min(19rem, 68vw);
+  }
+
+  /* No desktop viram grade de 5 colunas iguais: cada card ocupa o máximo que
+     a banda permite, e sem `overflow` o hover nunca é recortado. */
+  @media (min-width: 75rem) {
+    ul {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      overflow: visible;
+    }
+
+    li {
+      width: auto;
+    }
+  }
+
+  /* Mesmo card do carrossel da home. */
+  .card {
+    position: relative;
+    display: block;
+    aspect-ratio: 466 / 612;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    isolation: isolate;
+    transition: scale 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    scale: 1.02;
+    box-shadow: 0 10px 22px 2px rgb(0 0 0 / 0.4);
+  }
+
+  .foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .conteudo {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 4rem 1.25rem 1.75rem;
+    background: linear-gradient(to top, rgb(20 16 16 / 0.75), rgb(20 16 16 / 0) 100%);
+    text-align: center;
+  }
+
+  .titulo {
+    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    color: var(--c-white);
+    text-shadow: var(--shadow-text);
+  }
+
+  .pill {
+    font-family: var(--ff-display);
+    font-weight: 500;
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    color: var(--c-white);
+    background: var(--c-pill);
+    box-shadow: var(--shadow-pill);
+    border-radius: var(--r-pill);
+    padding: 0.55em 1.35em 0.45em;
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .card:hover .pill,
+  .card:focus-visible .pill {
+    background: var(--c-red);
+  }
+</style>
