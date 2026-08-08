@@ -1,12 +1,15 @@
 ---
-import '@fontsource/alumni-sans/400.css';
-import '@fontsource/alumni-sans/500.css';
-import '@fontsource/alumni-sans/600.css';
-import '@fontsource/alumni-sans/700.css';
-import '@fontsource/alumni-sans/700-italic.css';
-import '@fontsource-variable/anek-latin';
-import '@fontsource/saira/400.css';
-import '@fontsource/saira/600.css';
+/* Só o subconjunto latino: ele já cobre todos os acentos do português
+   (ã, ç, õ, é…). O pacote completo trazia cirílico e vietnamita, que este
+   site nunca usa — eram 29 arquivos de fonte no build. */
+import '@fontsource/alumni-sans/latin-400.css';
+import '@fontsource/alumni-sans/latin-500.css';
+import '@fontsource/alumni-sans/latin-600.css';
+import '@fontsource/alumni-sans/latin-700.css';
+import '@fontsource/alumni-sans/latin-700-italic.css';
+import '@fontsource-variable/anek-latin/wght.css';
+import '@fontsource/saira/latin-400.css';
+import '@fontsource/saira/latin-600.css';
 import '~/styles/global.css';
 
 import Header from '~/components/Header.astro';

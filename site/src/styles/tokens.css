@@ -27,8 +27,10 @@
      Alumni Sans (condensada) carrega a personalidade: títulos, navegação,
      rodapé. Anek Latin faz o texto corrido — a condensada é ilegível em
      parágrafos longos. */
-  --ff-display: 'Alumni Sans', 'Arial Narrow', sans-serif;
-  --ff-body: 'Anek Latin Variable', 'Anek Latin', system-ui, sans-serif;
+  /* Os "Fallback" são famílias sintéticas com métricas casadas, definidas em
+     global.css — é o que impede o texto de reflui quando a fonte real chega. */
+  --ff-display: 'Alumni Sans', 'Alumni Fallback', sans-serif;
+  --ff-body: 'Anek Latin Variable', 'Anek Fallback', sans-serif;
   /* Terceira família, usada só nos cards da página Projetos — é o que o
      Figma especifica ali. Carregada apenas nos pesos 400 e 600. */
   --ff-alt: 'Saira', system-ui, sans-serif;

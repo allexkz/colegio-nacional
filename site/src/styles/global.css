@@ -1,5 +1,35 @@
 @import './tokens.css';
 
+/* --- Fallbacks com métricas casadas ---------------------------------------
+   O fontsource usa `font-display: swap`: até a fonte chegar, o texto sai na
+   substituta do sistema. A Alumni Sans é condensada e o Arial ocupa 74% a mais
+   de largura, então na troca o menu inteiro reflui — era a maior origem de
+   layout shift do site (o menu ia de 1004px para 754px).
+
+   Os valores vêm de medição, não de estimativa: largura de uma mesma frase nas
+   duas fontes a 100px. `ascent/descent-override` reconstroem a altura da caixa,
+   que o `size-adjust` sozinho encolheria junto com a largura.
+
+   Os `local()` cobrem Windows/macOS (Arial), Linux (Liberation) e Android
+   (Roboto) — as três são metricamente compatíveis entre si. */
+@font-face {
+  font-family: 'Alumni Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 57.5%;
+  ascent-override: 163%;
+  descent-override: 45.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 83.6%;
+  ascent-override: 102.6%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
 /* --- Reset enxuto --------------------------------------------------------- */
 *,
 *::before,
@@ -45,6 +75,28 @@ svg,
 video {
   display: block;
   max-width: 100%;
+}
+
+/* --- Entrada de página ----------------------------------------------------
+   Cada navegação é um carregamento completo, então a animação roda sozinha a
+   cada página. Só o `main` participa: animar o `body` criaria um contexto de
+   transformação e quebraria o `position: sticky` do header. O bloco de
+   `prefers-reduced-motion` acima já neutraliza isto para quem pediu.
+
+   Só opacidade, sem deslocamento: o hero da home sobe com margem negativa
+   para caber sob o header, então empurrar o `main` alguns pixels abria uma
+   faixa branca no topo durante a animação. */
+@keyframes entrada-pagina {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+main {
+  animation: entrada-pagina 0.45s var(--ease) both;
 }
 
 button,

@@ -13,6 +13,7 @@ export interface NavItem {
 }
 
 export const nav: NavItem[] = [
+  { label: 'Início', href: '/' },
   { label: 'Quem somos', href: '/quem-somos' },
   { label: 'Projetos', href: '/projetos' },
   { label: 'Ensino', href: '/ensino' },

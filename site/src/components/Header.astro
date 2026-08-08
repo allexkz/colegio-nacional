@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { nav, site } from '~/data/site';
+import { niveisEnsino } from '~/data/ensino';
 import logoLight from '~/assets/brand/logo-nacional.png';
 import logoDark from '~/assets/brand/logo-nacional-dark.png';
 
@@ -12,6 +13,11 @@ interface Props {
 const { variant = 'solid' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const logo = variant === 'overlay' ? logoLight : logoDark;
+
+/** O submenu sai da mesma fonte das páginas — um nível novo aparece sozinho. */
+const submenus: Record<string, { label: string; href: string }[]> = {
+  '/ensino': niveisEnsino.map((n) => ({ label: n.curto, href: `/ensino/${n.slug}` })),
+};
 ---
 
 <header class:list={['header', `is-${variant}`, { 'on-dark': variant === 'overlay' }]}>
@@ -34,13 +40,50 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
     <nav class="nav" id="menu-principal" aria-label="Navegação principal">
       <ul>
         {
-          nav.map((item) => {
-            const current = path === item.href || path.startsWith(`${item.href}/`);
+          nav.map((item, i) => {
+            // "/" casaria com qualquer rota no `startsWith`, então a home
+            // exige correspondência exata — senão o Início ficaria sempre ativo.
+            const current =
+              item.href === '/' ? path === '/' : path === item.href || path.startsWith(`${item.href}/`);
+            const filhos = submenus[item.href];
             return (
-              <li>
+              <li class:list={['item', { 'tem-filhos': filhos }]} style={`--i:${i}`}>
                 <a href={item.href} aria-current={current ? 'page' : undefined}>
                   {item.label}
+                  {filhos && (
+                    <svg class="seta-sub" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9.5 12 15.5 18 9.5" />
+                    </svg>
+                  )}
                 </a>
+
+                {filhos && (
+                  <>
+                    {/* Só aparece no mobile, onde não existe hover. */}
+                    <button
+                      class="expandir"
+                      type="button"
+                      aria-expanded="false"
+                      aria-controls={`sub-${i}`}
+                      data-sub-toggle
+                    >
+                      <span class="visually-hidden">Mostrar níveis de ensino</span>
+                      <span class="mais" aria-hidden="true" />
+                    </button>
+
+                    <div class="sub-wrap">
+                      <ul class="submenu" id={`sub-${i}`}>
+                        {filhos.map((f) => (
+                          <li>
+                            <a href={f.href} aria-current={path === f.href ? 'page' : undefined}>
+                              {f.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
               </li>
             );
           })
@@ -53,6 +96,18 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const header = document.querySelector<HTMLElement>('.header');
+
+  // Expandir/recolher o submenu no mobile — no desktop o hover cuida disso.
+  document.querySelectorAll<HTMLButtonElement>('[data-sub-toggle]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const aberto = botao.getAttribute('aria-expanded') === 'true';
+      botao.setAttribute('aria-expanded', String(!aberto));
+      botao.closest('.item')?.classList.toggle('is-aberto', !aberto);
+      botao.querySelector('.visually-hidden')!.textContent = aberto
+        ? 'Mostrar níveis de ensino'
+        : 'Ocultar níveis de ensino';
+    });
+  });
 
   toggle?.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') === 'true';
@@ -118,7 +173,9 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
     height: auto;
   }
 
-  .nav ul {
+  /* `>` é essencial: com `.nav ul` esta regra também pegava o submenu, que
+     tem especificidade menor, e o deixava na horizontal vazando pela tela. */
+  .nav > ul {
     display: flex;
     align-items: center;
     gap: clamp(0.75rem, 1.7vw, 1.5rem);
@@ -158,8 +215,133 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
     scale: 1 1;
   }
 
-  .is-solid .nav a {
-    color: var(--c-ink);
+  /* Restrito ao desktop: no mobile o painel é vermelho e o texto vai a branco.
+     Sem esta barreira de largura, a especificidade maior deste seletor vencia
+     a regra do mobile e deixava os links pretos sobre o vermelho. */
+  @media (min-width: 62.01rem) {
+    .is-solid .nav > ul > li > a {
+      color: var(--c-ink);
+    }
+  }
+
+  /* --- Submenu do Ensino ---
+     Abre no hover e também no foco: `:focus-within` dispara já pelo link pai,
+     que é visível e focável, então o painel aparece antes do Tab entrar nele. */
+  .item {
+    position: relative;
+  }
+
+  .item > a {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  /* Sinaliza que há submenu; gira ao abrir. */
+  .seta-sub {
+    width: 0.7em;
+    height: 0.7em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate 0.25s var(--ease);
+  }
+
+  .item:hover > a .seta-sub,
+  .item:focus-within > a .seta-sub {
+    rotate: 180deg;
+  }
+
+  .sub-wrap {
+    position: absolute;
+    top: 100%;
+    left: -0.6rem;
+    z-index: 1;
+    padding-top: 0.9rem; /* ponte sobre o vão entre o link e o painel */
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 -6px;
+    transition: opacity 0.22s var(--ease), translate 0.22s var(--ease), visibility 0.22s;
+  }
+
+  .item:hover > .sub-wrap,
+  .item:focus-within > .sub-wrap {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+  }
+
+  .submenu {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 14rem;
+    margin: 0;
+    padding: 0.6rem;
+    list-style: none;
+    background: var(--c-white);
+    border-radius: var(--r-sm);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+  }
+
+  /* O botão +/− só existe no mobile. */
+  .expandir {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 3rem;
+    height: 3rem;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .mais,
+  .mais::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1rem;
+    height: 2px;
+    background: currentColor;
+    translate: -50% -50%;
+    transition: rotate 0.25s var(--ease), opacity 0.25s var(--ease);
+  }
+
+  .mais::before {
+    content: '';
+    rotate: 90deg;
+  }
+
+  /* Ao abrir, a barra vertical some e sobra o "−". */
+  .is-aberto .mais::before {
+    rotate: 0deg;
+    opacity: 0;
+  }
+
+  .submenu a {
+    padding: 0.55em 0.7em;
+    font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+    font-weight: 600;
+    color: var(--c-brown);
+    border-radius: 0.4rem;
+    white-space: nowrap;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+  }
+
+  .submenu a::after {
+    content: none; /* o sublinhado do menu principal não se aplica aqui */
+  }
+
+  .submenu a:hover,
+  .submenu a:focus-visible,
+  .submenu a[aria-current='page'] {
+    background: var(--c-red);
+    color: var(--c-white);
   }
 
   .toggle {
@@ -170,20 +352,28 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
     cursor: pointer;
   }
 
-  .bars,
-  .bars::before,
-  .bars::after {
+  /* As três barras eram posicionadas em fluxo, com deslocamentos assimétricos
+     (-8px e 5.5px). Ao virar X as duas pontas não se encontravam no centro e
+     uma perna saía maior. Agora são absolutas e simétricas: ±8px de folga,
+     compensadas por ∓8px na abertura, o que cruza exatamente no meio. */
+  .bars {
     display: block;
+    position: relative;
     width: 26px;
     height: 2.5px;
     background: currentColor;
-    transition: translate 0.25s var(--ease), rotate 0.25s var(--ease), opacity 0.2s;
+    transition: background-color 0.2s var(--ease);
   }
 
   .bars::before,
   .bars::after {
     content: '';
-    position: relative;
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    transition: translate 0.25s var(--ease), rotate 0.25s var(--ease);
   }
 
   .bars::before {
@@ -191,7 +381,7 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
   }
 
   .bars::after {
-    top: 5.5px;
+    top: 8px;
   }
 
   .header.is-open .bars {
@@ -204,7 +394,7 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
   }
 
   .header.is-open .bars::after {
-    translate: 0 -5.5px;
+    translate: 0 -8px;
     rotate: -45deg;
   }
 
@@ -213,30 +403,34 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
       display: block;
     }
 
+    /* O painel fica parado logo abaixo do header e é revelado de cima para
+       baixo por um recorte. Antes ele deslizava com `translate: -100%`, o que
+       o fazia vir de fora do topo da página, passando por trás do header.
+       Com `clip-path` a sensação é de o menu se desdobrar a partir da barra. */
     .nav {
       position: fixed;
       inset: var(--header-h) 0 0;
       background: var(--c-red);
       color: var(--c-white);
       padding: var(--space-lg) var(--gutter);
-      translate: 0 -100%;
-      opacity: 0;
+      clip-path: inset(0 0 100% 0);
       visibility: hidden;
-      transition: translate 0.3s var(--ease), opacity 0.3s var(--ease), visibility 0.3s;
+      /* Ao fechar, a visibilidade só cai depois que o recorte termina. */
+      transition: clip-path 0.35s var(--ease), visibility 0s 0.35s;
       overflow-y: auto;
     }
 
     .header.is-open .nav {
-      translate: 0 0;
-      opacity: 1;
+      clip-path: inset(0 0 0 0);
       visibility: visible;
+      transition: clip-path 0.35s var(--ease), visibility 0s 0s;
     }
 
     .bar {
       padding-block: 0.5rem;
     }
 
-    .nav ul {
+    .nav > ul {
       flex-direction: column;
       align-items: flex-start;
       gap: var(--space-sm);
@@ -246,6 +440,84 @@ const logo = variant === 'overlay' ? logoLight : logoDark;
     .nav a {
       color: var(--c-white);
       font-size: 1.75rem;
+    }
+
+    /* Cada item desce um pouco depois do anterior, formando uma cascata.
+       O índice vem do `--i` no template. */
+    .nav .item {
+      opacity: 0;
+      translate: 0 -14px;
+      transition: opacity 0.28s var(--ease), translate 0.28s var(--ease);
+      transition-delay: 0ms;
+    }
+
+    .header.is-open .nav .item {
+      opacity: 1;
+      translate: 0 0;
+      transition-delay: calc(var(--i, 0) * 50ms + 120ms);
+    }
+
+    /* No toque não existe hover: quem abre é o botão +. Começa recolhido.
+       O truque de `grid-template-rows: 0fr → 1fr` anima até a altura real do
+       conteúdo, o que `height: auto` não permite. */
+    .sub-wrap {
+      position: static;
+      padding-top: 0;
+      opacity: 1;
+      visibility: visible;
+      translate: none;
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s var(--ease);
+    }
+
+    .item.is-aberto > .sub-wrap {
+      grid-template-rows: 1fr;
+    }
+
+    .submenu {
+      overflow: hidden;
+      min-height: 0;
+      min-width: 0;
+      margin: 0 0 0 1rem;
+      padding: 0 0 0 0.9rem;
+      background: none;
+      box-shadow: none;
+      border-left: 2px solid rgb(255 255 255 / 0.35);
+      border-radius: 0;
+      gap: 0.15rem;
+    }
+
+    /* Respiro só quando aberto — senão sobra um vão no estado recolhido. */
+    .item.is-aberto .submenu {
+      padding-block: 0.5rem;
+    }
+
+    .submenu a {
+      font-size: 1.15rem;
+      font-weight: 500;
+      padding: 0.35em 0;
+      color: rgb(255 255 255 / 0.85);
+    }
+
+    .submenu a:hover,
+    .submenu a:focus-visible,
+    .submenu a[aria-current='page'] {
+      background: none;
+      color: var(--c-white);
+    }
+
+    /* No mobile o + assume; a seta do desktop sai de cena. */
+    .expandir {
+      display: block;
+    }
+
+    .seta-sub {
+      display: none;
+    }
+
+    .item {
+      width: 100%;
     }
   }
 </style>

@@ -156,8 +156,12 @@ const missao =
       margin-inline: auto;
     }
 
+    /* Sem margem negativa aqui. No empilhamento o painel vem depois da foto e
+       pinta por cima: subi-lo cortava a base diagonal da imagem e ainda fazia
+       o título encostar nela. A sobreposição só funciona no desktop, onde os
+       dois dividem a mesma célula do grid e a foto tem z-index maior. */
     .causa-painel {
-      margin-top: calc(var(--space-lg) * -1);
+      margin-top: var(--space-md);
     }
   }
 
