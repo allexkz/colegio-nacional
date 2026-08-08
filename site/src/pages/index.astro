@@ -1,22 +1,22 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
 import NiveisCarousel from '~/components/NiveisCarousel.astro';
 import NoticiaCard from '~/components/NoticiaCard.astro';
 import { niveis, destaques, campanha } from '~/data/home';
 import { site } from '~/data/site';
-import heroImg from '~/assets/hero/Criancas-Correndo-Nacional.webp';
+import { imagens } from '~/data/imagens';
 ---
 
 <Base titulo={site.nome} headerVariant="overlay">
   {/* ---------- Hero ---------- */}
   <section class="hero" aria-labelledby="hero-frase">
-    <Image
+    <Foto
       class="hero-foto"
-      src={heroImg}
+      src={imagens.hero_Criancas_Correndo_Nacional}
       alt="Crianças correndo e sorrindo no gramado do Colégio Nacional"
-      widths={[640, 960, 1440, 1920, 2560]}
+      larguras={[640, 960, 1440, 1920, 2560]}
       sizes="100vw"
       quality={82}
       loading="eager"

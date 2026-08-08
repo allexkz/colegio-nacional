@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
-import heroEducaTe from '~/assets/projetos/educa-te.webp';
-import ilustracao from '~/assets/projetos/ilustracao-projeto.webp';
+import { imagens } from '~/data/imagens';
 
 /** No Figma os três cards repetem a mesma ilustração — é um placeholder. */
 const frentes = [
@@ -43,11 +42,11 @@ const frentes = [
 
   {/* Hero sangrado com o selo montado sobre a borda inferior. */}
   <section class="destaque" aria-labelledby="educate-titulo">
-    <Image
+    <Foto
       class="destaque-foto"
-      src={heroEducaTe}
+      src={imagens.projetos_educa_te}
       alt="Crianças agachadas mexendo na terra durante atividade ao ar livre"
-      widths={[900, 1440, 1920]}
+      larguras={[900, 1440, 1920]}
       sizes="100vw"
       quality={82}
       loading="eager"
@@ -72,11 +71,13 @@ const frentes = [
         {
           frentes.map((f) => (
             <li class="card">
-              <Image
+              <Foto
                 class="card-arte"
-                src={ilustracao}
+                src={imagens.projetos_ilustracao_projeto}
                 alt=""
                 width={880}
+                larguras={[440, 880]}
+                sizes="(min-width: 60rem) 30vw, 92vw"
                 quality={86}
                 loading="lazy"
               />

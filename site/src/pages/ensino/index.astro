@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
 import { niveisEnsino } from '~/data/ensino';
@@ -36,11 +36,11 @@ const cards = niveisEnsino.map((nivel) => ({
             <li>
               <a class="card" href={`/ensino/${nivel.slug}`} draggable="false">
                 {nivel.capa && (
-                  <Image
+                  <Foto
                     class="foto"
                     src={nivel.capa.imagem}
                     alt={nivel.capa.alt}
-                    widths={[480, 700, 960]}
+                    larguras={[480, 700, 960]}
                     sizes="(min-width: 62rem) 22vw, (min-width: 40rem) 45vw, 88vw"
                     quality={88}
                     loading="lazy"

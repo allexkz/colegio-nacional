@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import { unidades, contato, site } from '~/data/site';
-import logo from '~/assets/brand/logo-nacional.png';
+import { imagens } from '~/data/imagens';
 
 import pinIcon from '~/assets/icons/pin-local.svg?raw';
 import facebookIcon from '~/assets/icons/facebook.svg?raw';
@@ -18,7 +18,7 @@ const canais = [
 <footer class="footer on-dark">
   <div class="faixa">
     <a class="brand" href="/" aria-label={`${site.nome} — página inicial`}>
-      <Image src={logo} alt="" width={383} densities={[1, 2]} loading="lazy" />
+      <Foto src={imagens.brand_logo_nacional} alt="" width={383} larguras={[383, 766]} sizes="383px" loading="lazy" />
     </a>
 
     <section class="block" aria-labelledby="rodape-unidades">

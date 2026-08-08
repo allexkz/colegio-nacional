@@ -1,9 +1,30 @@
 /** Verificações funcionais e de acessibilidade nas páginas construídas. */
 import { chromium } from 'playwright';
 
-const BASE = 'http://localhost:4321';
+// Aceita BASE como cls.mjs e shot.mjs, para rodar a bateria também contra um
+// preview hospedado — foi lá que apareceram os 404 de rota que o local não pega.
+const BASE = process.env.BASE ?? 'http://localhost:4321';
 const nav = await chromium.launch();
 let falhas = 0;
+
+/**
+ * A integração da Wix injeta chamadas externas em toda página. As de verdade
+ * — wixapis.com/oauth2/token e o tag manager — passam normalmente aqui, para
+ * que a bateria exercite o mesmo caminho que o visitante percorre.
+ *
+ * A exceção é o beacon de analytics em frog.wix.com, que recusa conexão fora
+ * do ambiente hospedado e sozinho segura o `networkidle` por ~23 s a cada
+ * navegação (medido: 24,8 s sem bloqueio, 1,5 s bloqueando só ele). Com a
+ * bateria inteira isso estourava qualquer tempo limite.
+ */
+const abrirPagina = nav.newPage.bind(nav);
+nav.newPage = async (...args) => {
+  const page = await abrirPagina(...args);
+  await page.route('**/*', (rota) =>
+    rota.request().url().includes('frog.wix.com') ? rota.abort() : rota.continue(),
+  );
+  return page;
+};
 
 const check = (nome, ok, extra = '') => {
   console.log(`${ok ? 'ok  ' : 'FALHA'}  ${nome}${extra ? ' — ' + extra : ''}`);

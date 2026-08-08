@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import type { Nivel } from '~/data/home';
 
 interface Props {
@@ -23,12 +23,12 @@ const { niveis, labelledby } = Astro.props;
               sequestra o ponteiro e o carrossel trava ao puxar de cima do card. */}
           <a class="card" href={nivel.href} draggable="false">
             {/* Halo desfocado do Figma. Versão minúscula: o blur come o detalhe. */}
-            <Image class="halo" src={nivel.imagem} alt="" width={80} aria-hidden="true" loading="lazy" draggable="false" />
-            <Image
+            <Foto class="halo" src={nivel.imagem} alt="" width={80} larguras={[80, 160]} sizes="80px" aria-hidden="true" loading="lazy" draggable="false" />
+            <Foto
               class="foto"
               src={nivel.imagem}
               alt={nivel.alt}
-              widths={[480, 700, 960]}
+              larguras={[480, 700, 960]}
               sizes="(min-width: 62rem) 32vw, (min-width: 40rem) 46vw, 78vw"
               quality={88}
               loading="lazy"

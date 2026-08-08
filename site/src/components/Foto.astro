@@ -1,0 +1,82 @@
+---
+/**
+ * Substitui o `<Image>` do `astro:assets`, que não funciona nesta hospedagem.
+ *
+ * Por quê: as rotas precisam ser SSR (página pré-renderizada dá 404 fora da
+ * raiz no host da Wix) e o runtime da Wix não roda sharp. Sem os dois, o
+ * `astro:assets` não redimensiona — chegou a servir o hero de 4096px, 4,2 MB.
+ * Quem redimensiona agora é a CDN da Wix. É o caminho que a caveat A9 da skill
+ * oficial `wix-headless` descreve: URL remota da Wix em `<img>` puro.
+ *
+ * As larguras e a qualidade são as mesmas que o build estático usava, para o
+ * resultado visual não mudar.
+ */
+import { media } from '@wix/sdk';
+import type { ImagemWix } from '~/data/imagens';
+
+interface Props {
+  src: ImagemWix;
+  alt: string;
+  larguras?: number[];
+  sizes?: string;
+  quality?: number;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  /** Sobrescreve o tamanho declarado. Sem isto valem as dimensões de origem. */
+  width?: number;
+  height?: number;
+  [chave: string]: unknown;
+}
+
+const {
+  src,
+  alt,
+  larguras = [640, 960, 1400],
+  sizes,
+  quality = 82,
+  loading = 'lazy',
+  fetchpriority,
+  class: classe,
+  width,
+  height,
+  ...resto
+} = Astro.props;
+
+// O SDK precisa das dimensões de origem no identificador; sem elas ele calcula
+// NaN e a transformação sai errada. Uma URL https:// crua não as carrega.
+const identificador = `wix:image://v1/${src.id}/${src.id}#originWidth=${src.largura}&originHeight=${src.altura}`;
+
+const proporcao = src.altura / src.largura;
+const urlNaLargura = (largura: number) =>
+  media.getScaledToFillImageUrl(identificador, largura, Math.round(largura * proporcao), {
+    quality,
+  });
+
+const ordenadas = [...larguras].sort((a, b) => a - b);
+const srcset = ordenadas.map((largura) => `${urlNaLargura(largura)} ${largura}w`).join(', ');
+
+// O `src` é o fallback de quem ignora o srcset. Apontá-lo para a maior largura
+// fazia cartão pequeno baixar a versão de 1400px; a do meio é o meio-termo
+// seguro. Quem respeita o srcset escolhe pelo `sizes` e nem toca aqui.
+const larguraDoSrc = ordenadas[Math.floor((ordenadas.length - 1) / 2)];
+
+// O par width/height reserva o espaço antes da imagem chegar. É o que segura o
+// CLS — o projeto já pagou caro por isso; não remover.
+const larguraDeclarada = width ?? src.largura;
+const alturaDeclarada = height ?? Math.round(larguraDeclarada * proporcao);
+---
+
+<img
+  class={classe}
+  src={urlNaLargura(larguraDoSrc)}
+  srcset={srcset}
+  sizes={sizes}
+  alt={alt}
+  width={larguraDeclarada}
+  height={alturaDeclarada}
+  loading={loading}
+  fetchpriority={fetchpriority}
+  decoding="async"
+  {...resto}
+/>

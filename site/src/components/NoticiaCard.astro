@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import type { Destaque } from '~/data/home';
 
 interface Props {
@@ -25,11 +25,11 @@ const externo = item.href.startsWith('http');
   target={externo ? '_blank' : undefined}
   rel={externo ? 'noopener noreferrer' : undefined}
 >
-  <Image
+  <Foto
     class="card-foto"
     src={item.imagem}
     alt={item.alt}
-    widths={[320, 480, 640]}
+    larguras={[320, 480, 640]}
     sizes={sizes}
     quality={90}
     loading="lazy"

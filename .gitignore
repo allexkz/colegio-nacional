@@ -4,6 +4,15 @@ node_modules/
 # build do Astro
 site/dist/
 site/.astro/
+site/.env.local
+site/.wix/
+
+# Skills da Wix para agentes de IA: 244 arquivos, 2,2 MB, instalados por
+# `npx wix skills add`. São documentação para o assistente, não código do site.
+# Ficam de fora do repositório porque qualquer um regenera com aquele comando —
+# e a `wix-headless` foi o que revelou o `wixPages()` que faltava.
+site/.agents/
+site/skills-lock.json
 
 # saídas de verificação visual
 site/shots/

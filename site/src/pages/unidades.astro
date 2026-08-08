@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
 import { unidadesCards } from '~/data/unidades';
@@ -20,11 +20,11 @@ import { unidadesCards } from '~/data/unidades';
           unidadesCards.map((u) => (
             <li class:list={['item', { 'is-largo': u.largo }]}>
               <article class="card">
-                <Image
+                <Foto
                   class="foto"
                   src={u.imagem}
                   alt={u.alt}
-                  widths={[640, 960, 1400]}
+                  larguras={[640, 960, 1400]}
                   sizes={u.largo ? '(min-width: 60rem) 91vw, 92vw' : '(min-width: 60rem) 45vw, 92vw'}
                   quality={86}
                   loading="lazy"

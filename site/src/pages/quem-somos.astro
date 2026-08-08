@@ -1,8 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
-import fotoQuemSomos from '~/assets/pages/quem-somos.webp';
+import { imagens } from '~/data/imagens';
 
 const missao =
   'Promover o bem comum por meio da Educação, com o melhor compromisso de ' +
@@ -23,11 +23,11 @@ const missao =
   {/* Foto diagonal sobrepondo o painel da missão — a composição de assinatura. */}
   <section class="causa" aria-labelledby="causa-titulo">
     <div class="causa-grade">
-      <Image
+      <Foto
         class="causa-foto"
-        src={fotoQuemSomos}
+        src={imagens.pages_quem_somos}
         alt="Quatro alunos do Colégio Nacional, da Educação Infantil ao Ensino Médio, em faixas diagonais"
-        widths={[540, 1080]}
+        larguras={[540, 1080]}
         sizes="(min-width: 62rem) 48vw, min(26rem, 92vw)"
         quality={92}
         loading="eager"

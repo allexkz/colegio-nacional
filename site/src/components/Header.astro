@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import Foto from '~/components/Foto.astro';
 import { nav, site } from '~/data/site';
 import { niveisEnsino } from '~/data/ensino';
-import logoLight from '~/assets/brand/logo-nacional.png';
-import logoDark from '~/assets/brand/logo-nacional-dark.png';
+import { imagens } from '~/data/imagens';
 
 interface Props {
   /** `overlay` flutua sobre o hero da home; `solid` é o padrão das internas. */
@@ -12,7 +11,7 @@ interface Props {
 
 const { variant = 'solid' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const logo = variant === 'overlay' ? logoLight : logoDark;
+const logo = variant === 'overlay' ? imagens.brand_logo_nacional : imagens.brand_logo_nacional_dark;
 
 /** O submenu sai da mesma fonte das páginas — um nível novo aparece sozinho. */
 const submenus: Record<string, { label: string; href: string }[]> = {
@@ -23,7 +22,7 @@ const submenus: Record<string, { label: string; href: string }[]> = {
 <header class:list={['header', `is-${variant}`, { 'on-dark': variant === 'overlay' }]}>
   <div class="bar container">
     <a class="brand" href="/" aria-label={`${site.nome} — página inicial`}>
-      <Image src={logo} alt="" width={277} densities={[1, 2]} loading="eager" />
+      <Foto src={logo} alt="" width={277} larguras={[277, 554]} sizes="277px" loading="eager" />
     </a>
 
     <button

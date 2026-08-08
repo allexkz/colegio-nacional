@@ -5,23 +5,13 @@
  * `destaques` do app Wix Blog e `campanha` da coleção `BannersHome`.
  */
 
-import type { ImageMetadata } from 'astro';
-
-import educacaoInfantil from '~/assets/niveis/educacao-infantil.webp';
-import fundamentalI from '~/assets/niveis/fundamental-i.webp';
-import fundamentalII from '~/assets/niveis/fundamental-ii.webp';
-import ensinoMedio from '~/assets/niveis/ensino-medio.webp';
-import preVestibular from '~/assets/niveis/pre-vestibular.webp';
-
-import coberturaUfu from '~/assets/noticias/cobertura-ufu-2025.webp';
-import mostraProfissoes from '~/assets/noticias/mostra-de-profissoes.webp';
-import simuna from '~/assets/noticias/simuna-xviii-2025.webp';
+import { imagens, type ImagemWix } from '~/data/imagens';
 
 export interface Nivel {
   /** Quebrado em linhas para preservar a composição do título no Figma. */
   titulo: string[];
   href: string;
-  imagem: ImageMetadata;
+  imagem: ImagemWix;
   /** Descreve a foto para quem usa leitor de tela. */
   alt: string;
 }
@@ -30,31 +20,31 @@ export const niveis: Nivel[] = [
   {
     titulo: ['Educação', 'Infantil'],
     href: '/ensino/educacao-infantil',
-    imagem: educacaoInfantil,
+    imagem: imagens.niveis_educacao_infantil,
     alt: 'Criança brincando com um guarda-chuva colorido no pátio do colégio',
   },
   {
     titulo: ['Fundamental I', 'Anos iniciais'],
     href: '/ensino/fundamental-i',
-    imagem: fundamentalI,
+    imagem: imagens.niveis_fundamental_i,
     alt: 'Aluno sorrindo durante uma atividade em sala',
   },
   {
     titulo: ['Fundamental II', 'Anos finais'],
     href: '/ensino/fundamental-ii',
-    imagem: fundamentalII,
+    imagem: imagens.niveis_fundamental_ii,
     alt: 'Duas alunas trabalhando juntas em um notebook',
   },
   {
     titulo: ['Ensino', 'Médio'],
     href: '/ensino/ensino-medio',
-    imagem: ensinoMedio,
+    imagem: imagens.niveis_ensino_medio,
     alt: 'Estudantes do Ensino Médio em atividade no colégio',
   },
   {
     titulo: ['Pré', 'Vestibular'],
     href: '/ensino/pre-vestibular',
-    imagem: preVestibular,
+    imagem: imagens.niveis_pre_vestibular,
     alt: 'Turma do Pré-Vestibular em aula',
   },
 ];
@@ -63,7 +53,7 @@ export interface Destaque {
   titulo: string;
   resumo: string;
   href: string;
-  imagem: ImageMetadata;
+  imagem: ImagemWix;
   alt: string;
   /** Cor atrás da arte quando o PNG tem fundo transparente. */
   fundo?: string;
@@ -83,7 +73,7 @@ export const destaques: GrupoDestaques[] = [
         titulo: 'Cobertura UFU 2025',
         resumo: 'Acompanhe todos os detalhes da #MELHORCOBERTURAUFU.',
         href: 'https://nacionalonline.nacionalnet.com.br/VESTIBULARUFU/?cod_system=1&cod_funcao=2&Param1=13620',
-        imagem: coberturaUfu,
+        imagem: imagens.noticias_cobertura_ufu_2025,
         alt: 'Arte da campanha Cobertura UFU 2025',
       },
     ],
@@ -95,7 +85,7 @@ export const destaques: GrupoDestaques[] = [
         titulo: 'Mostra de Profissões',
         resumo: 'Confira os horários e as palestras disponíveis.',
         href: '/noticias/mostra-de-profissoes',
-        imagem: mostraProfissoes,
+        imagem: imagens.noticias_mostra_de_profissoes,
         alt: 'Arte da Mostra de Profissões',
         fundo: '#72c3b8',
       },
@@ -103,7 +93,7 @@ export const destaques: GrupoDestaques[] = [
         titulo: 'SIMUNA XVIII – 2025',
         resumo: 'Inscrições abertas para a nova edição do SIMUNA.',
         href: '/noticias/simuna-xviii-2025',
-        imagem: simuna,
+        imagem: imagens.noticias_simuna_xviii_2025,
         alt: 'Arte do SIMUNA XVIII com o tema O futuro é ancestral',
       },
     ],
