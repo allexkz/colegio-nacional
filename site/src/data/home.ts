@@ -53,7 +53,8 @@ export interface Destaque {
   titulo: string;
   resumo: string;
   href: string;
-  imagem: ImagemWix;
+  /** Objeto fixo daqui, ou o `wix:image://` que o campo IMAGE do CMS devolve. */
+  imagem: ImagemWix | string;
   alt: string;
   /** Cor atrás da arte quando o PNG tem fundo transparente. */
   fundo?: string;

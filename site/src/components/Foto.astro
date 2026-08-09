@@ -15,7 +15,12 @@ import { media } from '@wix/sdk';
 import type { ImagemWix } from '~/data/imagens';
 
 interface Props {
-  src: ImagemWix;
+  /**
+   * Ou uma entrada de `~/data/imagens` (conteúdo fixo), ou o valor cru de um
+   * campo IMAGE do CMS — que chega como `wix:image://…` quando o colégio
+   * escolhe a foto pelo painel.
+   */
+  src: ImagemWix | string;
   alt: string;
   larguras?: number[];
   sizes?: string;
@@ -43,11 +48,40 @@ const {
   ...resto
 } = Astro.props;
 
-// O SDK precisa das dimensões de origem no identificador; sem elas ele calcula
-// NaN e a transformação sai errada. Uma URL https:// crua não as carrega.
-const identificador = `wix:image://v1/${src.id}/${src.id}#originWidth=${src.largura}&originHeight=${src.altura}`;
+/**
+ * O SDK precisa das dimensões de origem no identificador; sem elas ele calcula
+ * NaN e a transformação sai errada. Uma URL `https://` crua não as carrega —
+ * por isso o formato canônico aqui é sempre `wix:image://`.
+ *
+ * Três formas chegam neste componente:
+ *  - objeto de `~/data/imagens` (conteúdo fixo)
+ *  - `wix:image://…#originWidth=…&originHeight=…` (campo IMAGE do CMS)
+ *  - URL `https://` absoluta (fallback: alguém colou um link no painel)
+ */
+function normalizar(valor: ImagemWix | string) {
+  if (typeof valor !== 'string') {
+    return {
+      identificador: `wix:image://v1/${valor.id}/${valor.id}#originWidth=${valor.largura}&originHeight=${valor.altura}`,
+      largura: valor.largura,
+      altura: valor.altura,
+    };
+  }
 
-const proporcao = src.altura / src.largura;
+  if (valor.startsWith('wix:image://')) {
+    const parametros = new URLSearchParams(valor.split('#')[1] ?? '');
+    // 4:3 é só um palpite para o caso de a Wix devolver o URI sem as dimensões.
+    // Serve para a proporção do srcset; o recorte quem faz é a CDN.
+    const largura = Number(parametros.get('originWidth')) || 1600;
+    const altura = Number(parametros.get('originHeight')) || 1200;
+    return { identificador: valor, largura, altura };
+  }
+
+  return { identificador: valor, largura: 1600, altura: 1200 };
+}
+
+const { identificador, largura: larguraOrigem, altura: alturaOrigem } = normalizar(src);
+
+const proporcao = alturaOrigem / larguraOrigem;
 const urlNaLargura = (largura: number) =>
   media.getScaledToFillImageUrl(identificador, largura, Math.round(largura * proporcao), {
     quality,
@@ -63,7 +97,7 @@ const larguraDoSrc = ordenadas[Math.floor((ordenadas.length - 1) / 2)];
 
 // O par width/height reserva o espaço antes da imagem chegar. É o que segura o
 // CLS — o projeto já pagou caro por isso; não remover.
-const larguraDeclarada = width ?? src.largura;
+const larguraDeclarada = width ?? larguraOrigem;
 const alturaDeclarada = height ?? Math.round(larguraDeclarada * proporcao);
 ---
 

@@ -3,33 +3,11 @@ import Foto from '~/components/Foto.astro';
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
 import { imagens } from '~/data/imagens';
+import { buscarFrentes } from '~/lib/conteudo';
 
-/** No Figma os três cards repetem a mesma ilustração — é um placeholder. */
-const frentes = [
-  {
-    titulo: 'Naçalê',
-    texto:
-      'A literatura juvenil é valorizada como forma de arte que desperta autoconhecimento, ' +
-      'imaginação, sensibilidade estética, reflexão e autoconsciência, ampliando repertórios ' +
-      'e fortalecendo a formação sensível e crítica dos estudantes.',
-  },
-  {
-    titulo: 'Inglês',
-    texto:
-      'A aprendizagem do inglês no Colégio Nacional segue uma abordagem antropológica que ' +
-      'valoriza o sujeito em seu contexto social, cultural e linguístico. O programa amplia ' +
-      'horizontes culturais, promove consciência intercultural e fortalece a identidade dos ' +
-      'estudantes, estimulando a criticidade e a inserção social.',
-  },
-  {
-    titulo: 'Socioemocional',
-    texto:
-      'O Programa Socioemocional do Colégio Nacional integra o acolhimento ao dia a dia ' +
-      'escolar, desenvolvendo competências essenciais como convivência, autonomia e gestão ' +
-      'das emoções. Um olhar atento que fortalece a saúde mental, estimula a colaboração e ' +
-      'prepara cada estudante para os desafios do futuro com equilíbrio e confiança.',
-  },
-];
+// As frentes vêm da coleção `Projetos`: o colégio troca arte e texto de cada
+// card pelo painel, sem novo release. Cai no conteúdo fixo se o CMS falhar.
+const frentes = await buscarFrentes();
 ---
 
 <Base
@@ -71,16 +49,18 @@ const frentes = [
         {
           frentes.map((f) => (
             <li class="card">
-              <Foto
-                class="card-arte"
-                src={imagens.projetos_ilustracao_projeto}
-                alt=""
-                width={880}
-                larguras={[440, 880]}
-                sizes="(min-width: 60rem) 30vw, 92vw"
-                quality={86}
-                loading="lazy"
-              />
+              {f.imagem && (
+                <Foto
+                  class="card-arte"
+                  src={f.imagem}
+                  alt={f.alt}
+                  width={880}
+                  larguras={[440, 880]}
+                  sizes="(min-width: 60rem) 30vw, 92vw"
+                  quality={86}
+                  loading="lazy"
+                />
+              )}
               <div class="card-corpo">
                 <h3>{f.titulo}</h3>
                 <p>{f.texto}</p>

@@ -4,9 +4,14 @@ import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
 import NiveisCarousel from '~/components/NiveisCarousel.astro';
 import NoticiaCard from '~/components/NoticiaCard.astro';
-import { niveis, destaques, campanha } from '~/data/home';
+import { niveis } from '~/data/home';
 import { site } from '~/data/site';
 import { imagens } from '~/data/imagens';
+import { buscarDestaques, buscarCampanha } from '~/lib/conteudo';
+
+// Campanha e "Fique por dentro" vêm do CMS; o colégio troca no painel e aparece
+// aqui sem novo release. Ambas caem no conteúdo fixo se a consulta falhar.
+const [destaques, campanha] = await Promise.all([buscarDestaques(), buscarCampanha()]);
 ---
 
 <Base titulo={site.nome} headerVariant="overlay">
@@ -38,10 +43,37 @@ import { imagens } from '~/data/imagens';
       <SectionTitle lead={campanha.titulo} tone="accent" align="center" id="campanha-titulo" />
       <p class="campanha-texto">{campanha.texto}</p>
     </div>
-    <div class="campanha-midia">
-      <p>Área da campanha em destaque</p>
-      <span>Imagem ou vídeo publicado pelo colégio no painel de conteúdo.</span>
-    </div>
+    {
+      campanha.imagem ? (
+        <div class="campanha-midia tem-imagem">
+          <Foto
+            class="campanha-foto"
+            src={campanha.imagem}
+            alt={campanha.alt ?? ''}
+            larguras={[720, 1080, 1440]}
+            sizes="(min-width: 75rem) 70vw, 92vw"
+            quality={86}
+            loading="lazy"
+          />
+        </div>
+      ) : (
+        /* Sem imagem publicada, o espaço do Figma vira instrução para o colégio. */
+        <div class="campanha-midia">
+          <p>Área da campanha em destaque</p>
+          <span>Imagem ou vídeo publicado pelo colégio no painel de conteúdo.</span>
+        </div>
+      )
+    }
+
+    {
+      campanha.chamada && (
+        <div class="container campanha-acao">
+          <a class="campanha-botao" href={campanha.chamada.href}>
+            {campanha.chamada.label}
+          </a>
+        </div>
+      )
+    }
   </section>
 
   {/* ---------- Níveis de ensino ---------- */}
@@ -180,6 +212,45 @@ import { imagens } from '~/data/imagens';
     background: var(--c-grey-300);
     color: color-mix(in srgb, var(--c-brown) 65%, transparent);
     padding: var(--space-lg);
+  }
+
+  /* Com imagem publicada, o bloco deixa de ser placeholder: some o fundo
+     cinza e o recuo, e a foto ocupa a mesma área que o Figma reservou. */
+  .campanha-midia.tem-imagem {
+    background: none;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .campanha-foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .campanha-acao {
+    margin-top: var(--space-md);
+    text-align: center;
+  }
+
+  .campanha-botao {
+    display: inline-block;
+    font-family: var(--ff-display);
+    font-weight: 600;
+    font-size: var(--fs-nav);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-caps);
+    color: var(--c-white);
+    background: var(--c-red);
+    border-radius: var(--r-pill);
+    padding: 0.8em 1.6em 0.7em;
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .campanha-botao:hover,
+  .campanha-botao:focus-visible {
+    background: var(--c-red-accent);
   }
 
   .campanha-midia p {

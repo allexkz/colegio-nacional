@@ -8,7 +8,8 @@ import { imagens, type ImagemWix } from '~/data/imagens';
 export interface UnidadeCard {
   nome: string;
   segmento: string;
-  imagem: ImagemWix;
+  /** Objeto fixo daqui, ou o `wix:image://` que o campo IMAGE do CMS devolve. */
+  imagem: ImagemWix | string;
   alt: string;
   /** O último card ocupa a linha inteira, como no Figma. */
   largo?: boolean;

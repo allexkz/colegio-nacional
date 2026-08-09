@@ -1,18 +1,21 @@
 ---
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
+import NoticiaCard from '~/components/NoticiaCard.astro';
+import { buscarNoticias } from '~/lib/conteudo';
 
 /**
- * A seção NOTÍCIAS do Figma (10:1104) contém apenas header, o título e o
- * rodapé — a listagem não foi desenhada. Esta página reproduz isso: nada é
- * inventado aqui.
+ * A seção NOTÍCIAS do Figma (10:1104) tem só header, título e rodapé — a
+ * listagem nunca foi desenhada. Em vez de inventar layout novo, esta página usa
+ * o mesmo card do "Fique por dentro" da home, que já está aprovado.
  *
- * PENDENTE: definir com o cliente o layout da listagem. Existe um padrão
- * pronto e aprovado no projeto — o card do "Fique por dentro" da home
- * (`NoticiaCard.astro`), que dá para reaproveitar assim que houver decisão.
+ * As publicações vêm da coleção `Noticias` do CMS: o colégio cria, edita e
+ * despublica pelo painel, sem depender de release. A mesma coleção alimenta o
+ * bloco da home — lá filtrada por "Mostrar na home".
  *
- * FASE 2: os posts vêm do app Wix Blog.
+ * Coleção vazia não é erro: a página volta a exibir o texto de espera.
  */
+const noticias = await buscarNoticias();
 ---
 
 <Base titulo="Notícias" descricao="Notícias, eventos e comunicados do Colégio Nacional.">
@@ -22,7 +25,23 @@ import SectionTitle from '~/components/SectionTitle.astro';
 
   <section class="lista" aria-label="Publicações">
     <div class="container">
-      <p class="vazio">Em breve, as publicações do colégio aparecem aqui.</p>
+      {
+        noticias.length === 0 ? (
+          <p class="vazio">Em breve, as publicações do colégio aparecem aqui.</p>
+        ) : (
+          <ul class="grade">
+            {noticias.map((item) => (
+              <li>
+                <NoticiaCard
+                  item={item}
+                  as="h2"
+                  sizes="(min-width: 62rem) 22vw, (min-width: 40rem) 44vw, 88vw"
+                />
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
   </section>
 </Base>
@@ -38,5 +57,29 @@ import SectionTitle from '~/components/SectionTitle.astro';
     font-size: var(--fs-body-lg);
     max-width: var(--w-prose);
     color: color-mix(in srgb, var(--c-brown) 70%, transparent);
+  }
+
+  /* Mesma grade de quatro colunas do "Fique por dentro", para as duas
+     superfícies da mesma coleção não parecerem páginas de sites diferentes. */
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-lg) clamp(1rem, 2vw, 1.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 62rem) {
+    .grade {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .grade {
+      grid-template-columns: 1fr;
+      max-width: 22rem;
+    }
   }
 </style>

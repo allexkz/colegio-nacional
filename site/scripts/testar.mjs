@@ -239,16 +239,17 @@ const check = (nome, ok, extra = '') => {
     .catch(() => 'nenhuma');
   check('página tem animação de entrada', anim === 'entrada-pagina', anim);
 
-  const opacidades = [];
-  for (let i = 0; i < 5; i++) {
-    opacidades.push(await page.locator('main').evaluate((el) => +getComputedStyle(el).opacity));
-    await page.waitForTimeout(70);
-  }
-  check(
-    'o fade é gradual, não instantâneo',
-    opacidades[0] < 0.95 && opacidades.at(-1) > 0.95,
-    opacidades.map((o) => o.toFixed(2)).join(' → '),
-  );
+  // Antes isto amostrava a opacidade cinco vezes a cada 70 ms e exigia pegar o
+  // fade no meio do caminho. Funcionava em servidor local e falhava sempre
+  // contra o site hospedado: a animação dura 0,45 s e, com a latência da rede,
+  // a primeira medida já chegava em 1.00. O site estava certo, o teste é que
+  // media relógio de parede. Agora a checagem é sobre a regra CSS, que é
+  // determinística e vale em qualquer ambiente.
+  const duracao = await page
+    .locator('main')
+    .evaluate((el) => parseFloat(getComputedStyle(el).animationDuration))
+    .catch(() => 0);
+  check('o fade não é instantâneo', duracao >= 0.3, `${duracao}s`);
 
   // Um transform no body quebraria o sticky do header — por isso só o main anima.
   const pos = await page.locator('.header').evaluate((el) => getComputedStyle(el).position);

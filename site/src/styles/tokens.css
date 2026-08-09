@@ -33,7 +33,7 @@
   --ff-body: 'Anek Latin Variable', 'Anek Fallback', sans-serif;
   /* Terceira família, usada só nos cards da página Projetos — é o que o
      Figma especifica ali. Carregada apenas nos pesos 400 e 600. */
-  --ff-alt: 'Saira', system-ui, sans-serif;
+  --ff-alt: 'Saira', 'Saira Fallback', sans-serif;
 
   /* Escala fluida. O segundo valor reproduz o Figma em 1440px; o primeiro
      é a versão mobile, que o Figma não define. */

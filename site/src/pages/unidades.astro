@@ -1,8 +1,45 @@
 ---
+import { items } from '@wix/data';
+
 import Foto from '~/components/Foto.astro';
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
-import { unidadesCards } from '~/data/unidades';
+import { unidadesCards, type UnidadeCard } from '~/data/unidades';
+
+/**
+ * Primeira página ligada ao CMS. O colégio edita nome, segmento, foto e ordem
+ * na coleção `Unidades` do painel, e a mudança aparece aqui sem novo release.
+ *
+ * A consulta é obrigatoriamente protegida: a caveat A3 da skill `wix-headless`
+ * avisa que um throw solto no frontmatter trunca a resposta no meio e entrega
+ * tela branca. Se o CMS falhar, caímos no conteúdo fixo — uma página de colégio
+ * não pode ficar sem as unidades porque um serviço piscou.
+ *
+ * Se a consulta voltar VAZIA sem erro, o suspeito nº 1 é permissão: a coleção
+ * precisa de `read: ANYONE`. O frontend lê com token de visitante e não eleva.
+ */
+let unidades: UnidadeCard[] = unidadesCards;
+let origem = 'conteúdo fixo (CMS indisponível)';
+
+try {
+  const { items: registros } = await items.query('Unidades').ascending('ordem').limit(50).find();
+
+  if (registros.length > 0) {
+    // Campos vêm na raiz do item, não em `item.data` — esta é a forma do SDK.
+    unidades = registros.map((registro) => ({
+      nome: registro.nome,
+      segmento: registro.segmento,
+      imagem: registro.foto,
+      alt: registro.alt ?? '',
+      largo: registro.largo === true,
+    }));
+    origem = 'CMS';
+  }
+} catch (erro) {
+  console.error('[unidades] consulta ao CMS falhou, usando conteúdo fixo:', erro);
+}
+
+console.log(`[unidades] ${unidades.length} cards servidos de: ${origem}`);
 ---
 
 <Base
@@ -17,7 +54,7 @@ import { unidadesCards } from '~/data/unidades';
     <div class="faixa">
       <ul>
         {
-          unidadesCards.map((u) => (
+          unidades.map((u) => (
             <li class:list={['item', { 'is-largo': u.largo }]}>
               <article class="card">
                 <Foto

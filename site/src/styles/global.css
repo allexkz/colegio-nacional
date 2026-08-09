@@ -24,9 +24,23 @@
 @font-face {
   font-family: 'Anek Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Roboto');
-  size-adjust: 83.6%;
-  ascent-override: 102.6%;
-  descent-override: 29%;
+  size-adjust: 88.6%;
+  ascent-override: 101.6%;
+  descent-override: 22.6%;
+  line-gap-override: 0%;
+}
+
+/* A Saira ficou sem par até os cards de Projetos denunciarem: `--ff-alt` caía
+   em `system-ui`, que no Windows é a Segoe UI — outra largura e outra caixa,
+   logo outro reflow. Em largura a Saira é quase idêntica ao Arial (100,9%); o
+   que desloca é a altura da caixa, daí os overrides. Medidos no DOM com a
+   fonte carregada, não no canvas — o canvas cai no Arial em silêncio e mente. */
+@font-face {
+  font-family: 'Saira Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 100.9%;
+  ascent-override: 112.9%;
+  descent-override: 43.6%;
   line-gap-override: 0%;
 }
 
