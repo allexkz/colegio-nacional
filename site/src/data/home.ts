@@ -60,13 +60,39 @@ export interface Destaque {
   fundo?: string;
 }
 
-/** Os destaques são agrupados por mês — a ordem cronológica é a informação. */
+/**
+ * Os destaques são agrupados por mês — a ordem cronológica é a informação.
+ *
+ * **Do mês mais recente para o mais antigo**, igual ao que `buscarDestaques`
+ * devolve. Este array é o fallback de quando o CMS falha; se a ordem divergir,
+ * a home muda de comportamento justamente no momento em que algo já deu errado.
+ */
 export interface GrupoDestaques {
   mes: string;
   itens: Destaque[];
 }
 
 export const destaques: GrupoDestaques[] = [
+  {
+    mes: 'Maio',
+    itens: [
+      {
+        titulo: 'SIMUNA XVIII – 2025',
+        resumo: 'Inscrições abertas para a nova edição do SIMUNA.',
+        href: '/noticias/simuna-xviii-2025',
+        imagem: imagens.noticias_simuna_xviii_2025,
+        alt: 'Arte do SIMUNA XVIII com o tema O futuro é ancestral',
+      },
+      {
+        titulo: 'Mostra de Profissões',
+        resumo: 'Confira os horários e as palestras disponíveis.',
+        href: '/noticias/mostra-de-profissoes',
+        imagem: imagens.noticias_mostra_de_profissoes,
+        alt: 'Arte da Mostra de Profissões',
+        fundo: '#72c3b8',
+      },
+    ],
+  },
   {
     mes: 'Abril',
     itens: [
@@ -76,26 +102,6 @@ export const destaques: GrupoDestaques[] = [
         href: 'https://nacionalonline.nacionalnet.com.br/VESTIBULARUFU/?cod_system=1&cod_funcao=2&Param1=13620',
         imagem: imagens.noticias_cobertura_ufu_2025,
         alt: 'Arte da campanha Cobertura UFU 2025',
-      },
-    ],
-  },
-  {
-    mes: 'Maio',
-    itens: [
-      {
-        titulo: 'Mostra de Profissões',
-        resumo: 'Confira os horários e as palestras disponíveis.',
-        href: '/noticias/mostra-de-profissoes',
-        imagem: imagens.noticias_mostra_de_profissoes,
-        alt: 'Arte da Mostra de Profissões',
-        fundo: '#72c3b8',
-      },
-      {
-        titulo: 'SIMUNA XVIII – 2025',
-        resumo: 'Inscrições abertas para a nova edição do SIMUNA.',
-        href: '/noticias/simuna-xviii-2025',
-        imagem: imagens.noticias_simuna_xviii_2025,
-        alt: 'Arte do SIMUNA XVIII com o tema O futuro é ancestral',
       },
     ],
   },

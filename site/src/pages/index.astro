@@ -12,6 +12,10 @@ import { buscarDestaques, buscarCampanha } from '~/lib/conteudo';
 // Campanha e "Fique por dentro" vêm do CMS; o colégio troca no painel e aparece
 // aqui sem novo release. Ambas caem no conteúdo fixo se a consulta falhar.
 const [destaques, campanha] = await Promise.all([buscarDestaques(), buscarCampanha()]);
+
+// O banner é clicável quando a campanha tem link. Ver o comentário no bloco.
+const Moldura = campanha.chamada ? 'a' : 'div';
+const moldura = campanha.chamada ? { href: campanha.chamada.href } : {};
 ---
 
 <Base titulo={site.nome} headerVariant="overlay">
@@ -38,27 +42,50 @@ const [destaques, campanha] = await Promise.all([buscarDestaques(), buscarCampan
   </section>
 
   {/* ---------- Campanha ativa ---------- */}
-  <section class="section campanha" aria-labelledby="campanha-titulo">
-    <div class="container">
-      <SectionTitle lead={campanha.titulo} tone="accent" align="center" id="campanha-titulo" />
-      <p class="campanha-texto">{campanha.texto}</p>
-    </div>
+  {/* Título e texto são opcionais: um banner fechado costuma já trazer a
+      mensagem na arte. Renderizados incondicionalmente, os dois vinham vazios
+      do CMS e abriam uma faixa em branco de várias centenas de pixels entre o
+      hero e o banner. */}
+  <section
+    class="section campanha"
+    aria-labelledby={campanha.titulo ? 'campanha-titulo' : undefined}
+    aria-label={campanha.titulo ? undefined : 'Campanha em destaque'}
+  >
+    {
+      (campanha.titulo || campanha.texto) && (
+        <div class="container">
+          {campanha.titulo && (
+            <SectionTitle lead={campanha.titulo} tone="accent" align="center" id="campanha-titulo" />
+          )}
+          {campanha.texto && <p class="campanha-texto">{campanha.texto}</p>}
+        </div>
+      )
+    }
     {
       campanha.imagem ? (
-        <div class="campanha-midia tem-imagem">
+        /* O banner inteiro leva ao mesmo destino do botão. `Moldura` é `<a>`
+           quando há link cadastrado e `<div>` quando não há — um `<a>` sem
+           href é anunciado como clicável pelo leitor de tela e não leva a
+           lugar nenhum. Quem descreve o destino para quem não enxerga é o
+           `alt` da imagem, que o colégio preenche no painel. */
+        <Moldura class="campanha-banner" {...moldura}>
           <Foto
             class="campanha-foto"
             src={campanha.imagem}
+            mobile={campanha.imagemMobile}
             alt={campanha.alt ?? ''}
-            larguras={[720, 1080, 1440]}
-            sizes="(min-width: 75rem) 70vw, 92vw"
+            larguras={[640, 960, 1440, 1920, 2560]}
+            sizes="100vw"
+            mobileLarguras={[480, 768, 1152]}
+            mobileSizes="100vw"
             quality={86}
+            semPerdas
             loading="lazy"
           />
-        </div>
+        </Moldura>
       ) : (
         /* Sem imagem publicada, o espaço do Figma vira instrução para o colégio. */
-        <div class="campanha-midia">
+        <div class="campanha-vazia">
           <p>Área da campanha em destaque</p>
           <span>Imagem ou vídeo publicado pelo colégio no painel de conteúdo.</span>
         </div>
@@ -199,8 +226,54 @@ const [destaques, campanha] = await Promise.all([buscarDestaques(), buscarCampan
     font-size: clamp(1.0625rem, 1.67vw, 1.5rem);
   }
 
-  /* Quase sangria: 1384 de 1440 no Figma — sobra só uma folga de 21px. */
-  .campanha-midia {
+  /* Fullbanner: sangria total, de borda a borda da página.
+
+     O Figma reservava 1384 de 1440 — uma folga de 21px de cada lado. Mas os
+     banners que o colégio produz são peças fechadas, com margem já dentro da
+     arte; a folga do Figma virava moldura dupla. O cliente decide acima do
+     Figma, e aqui ele decidiu.
+
+     `.section` não tem padding horizontal, então `width: 100%` já é a largura
+     da janela — sem `100vw`, que abriria rolagem lateral quando há barra de
+     rolagem vertical. */
+  /* `display: block` porque quando há link esta caixa é um `<a>`, e `<a>` é
+     inline por padrão — sem isto o banner ganharia a folga de linha embaixo. */
+  .campanha-banner {
+    display: block;
+    width: 100%;
+    margin-top: var(--space-xl);
+  }
+
+  /* O banner é a própria área de clique; o contorno de foco fica por dentro
+     para não ser cortado pela sangria. */
+  a.campanha-banner:focus-visible {
+    outline: 3px solid var(--c-red-accent);
+    outline-offset: -3px;
+  }
+
+  /* Sem título nem texto acima, o banner é o primeiro filho da seção — a folga
+     que separava banner de texto viraria espaço morto somado ao padding. */
+  .campanha-banner:first-child {
+    margin-top: 0;
+  }
+
+  /* Sem `aspect-ratio` e sem `object-fit: cover`: a altura sai da proporção do
+     próprio arquivo, então o banner nunca é recortado nem esticado. Quem
+     escolhe o enquadramento é o colégio, na arte.
+
+     O bloco anterior fazia `display: grid; place-content: center` com a foto em
+     `width/height: 100%`. Com as faixas dimensionadas pelo conteúdo, aquelas
+     porcentagens não tinham contra o que resolver e a imagem caía para ~30% do
+     espaço, centralizada num vazio cinza. Era o bug do banner pequeno. */
+  .campanha-foto {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Sem banner publicado, o espaço do Figma vira instrução para o colégio —
+     aqui a caixa de 1384×483 do desenho continua valendo. */
+  .campanha-vazia {
     display: grid;
     place-content: center;
     gap: 0.35rem;
@@ -212,20 +285,6 @@ const [destaques, campanha] = await Promise.all([buscarDestaques(), buscarCampan
     background: var(--c-grey-300);
     color: color-mix(in srgb, var(--c-brown) 65%, transparent);
     padding: var(--space-lg);
-  }
-
-  /* Com imagem publicada, o bloco deixa de ser placeholder: some o fundo
-     cinza e o recuo, e a foto ocupa a mesma área que o Figma reservou. */
-  .campanha-midia.tem-imagem {
-    background: none;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .campanha-foto {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   .campanha-acao {
@@ -253,7 +312,7 @@ const [destaques, campanha] = await Promise.all([buscarDestaques(), buscarCampan
     background: var(--c-red-accent);
   }
 
-  .campanha-midia p {
+  .campanha-vazia p {
     font-family: var(--ff-display);
     font-size: var(--fs-h3);
     font-weight: 700;
@@ -261,7 +320,7 @@ const [destaques, campanha] = await Promise.all([buscarDestaques(), buscarCampan
     letter-spacing: var(--ls-caps);
   }
 
-  .campanha-midia span {
+  .campanha-vazia span {
     font-size: var(--fs-small);
   }
 

@@ -31,6 +31,33 @@ interface Props {
   /** Sobrescreve o tamanho declarado. Sem isto valem as dimensões de origem. */
   width?: number;
   height?: number;
+  /**
+   * Arquivo alternativo para telas estreitas. Com ele o componente passa a
+   * emitir `<picture>`; sem ele, o `<img>` de sempre, byte por byte.
+   *
+   * É recorte de arte, não responsividade: o `srcset` já resolve densidade e
+   * largura do MESMO arquivo. Isto serve para quando o arquivo precisa ser
+   * outro — um banner largo que no celular viraria uma tira ilegível.
+   */
+  mobile?: ImagemWix | string;
+  /** Larguras do arquivo mobile. Sem isto, as mesmas do desktop. */
+  mobileLarguras?: number[];
+  /** `sizes` do arquivo mobile. Sem isto, o mesmo do desktop. */
+  mobileSizes?: string;
+  /**
+   * Serve o arquivo como foi enviado no maior candidato do srcset, sem passar
+   * pela recompressão da CDN.
+   *
+   * Para FOTOGRAFIA não use: a CDN entrega AVIF muito menor com perda que
+   * ninguém enxerga. É para PEÇA GRÁFICA — banner com texto, cor chapada,
+   * logo. Medido no banner da campanha: o PNG de 209 kB saía da CDN com 23 kB
+   * em AVIF, e o texto vinha com borda esfumaçada e mancha no vermelho.
+   *
+   * Só o candidato maior troca de URL. Os menores continuam vindo da CDN, onde
+   * o artefato não aparece e o peso importa mais — celular não paga por isto.
+   */
+  semPerdas?: boolean;
+  style?: string;
   [chave: string]: unknown;
 }
 
@@ -45,8 +72,21 @@ const {
   class: classe,
   width,
   height,
+  mobile,
+  mobileLarguras,
+  mobileSizes,
+  semPerdas = false,
+  style,
   ...resto
 } = Astro.props;
+
+/**
+ * Ponto de virada do recorte mobile. Aparece DUAS vezes: aqui, no `media` do
+ * `<source>`, e na media query do `<style>` no fim do arquivo — media query não
+ * aceita variável CSS. Mudar um sem o outro descasa a imagem escolhida do
+ * espaço reservado para ela, e o CLS volta.
+ */
+const MOBILE_ATE = '48rem';
 
 /**
  * O SDK precisa das dimensões de origem no identificador; sem elas ele calcula
@@ -79,38 +119,145 @@ function normalizar(valor: ImagemWix | string) {
   return { identificador: valor, largura: 1600, altura: 1200 };
 }
 
-const { identificador, largura: larguraOrigem, altura: alturaOrigem } = normalizar(src);
+/** Monta `src` e `srcset` de um arquivo. Um por fonte quando há recorte mobile. */
+function preparar(valor: ImagemWix | string, listaLarguras: number[]) {
+  const { identificador, largura: larguraOrigem, altura: alturaOrigem } = normalizar(valor);
 
-const proporcao = alturaOrigem / larguraOrigem;
-const urlNaLargura = (largura: number) =>
-  media.getScaledToFillImageUrl(identificador, largura, Math.round(largura * proporcao), {
-    quality,
-  });
+  const proporcao = alturaOrigem / larguraOrigem;
 
-const ordenadas = [...larguras].sort((a, b) => a - b);
-const srcset = ordenadas.map((largura) => `${urlNaLargura(largura)} ${largura}w`).join(', ');
+  /**
+   * BUG DO SDK — `getScaledToFillImageUrl` limita a LARGURA pedida pela
+   * `originHeight` e a ALTURA pela `originWidth`. Os eixos estão trocados.
+   *
+   * Medido: origem 1380×480, pedindo 1440 de largura, ele devolve `w_480,h_167`
+   * — e devolve a MESMA URL para 640, 960, 1440, 1920 e 2560. O srcset inteiro
+   * colapsa num arquivo de 480px que o navegador estica. Foi o que aconteceu
+   * com o banner da campanha, servido a 480px numa faixa de 1440.
+   *
+   * Só morde quando a altura de origem é menor que a largura pedida, por isso
+   * as fotos do site escaparam: são retrato ou paisagem moderada. Um banner
+   * 1380×480 é o caso extremo.
+   *
+   * A volta é declarar a origem como um quadrado do maior lado. O limite deixa
+   * de morder nos dois eixos e o recorte não muda — quem recorta é a CDN, a
+   * partir do `w`/`h` que pedimos. O limite legítimo (não pedir mais do que o
+   * arquivo tem) passa a ser feito abaixo, por nós.
+   */
+  const lado = Math.max(larguraOrigem, alturaOrigem);
+  const paraTransformar = identificador.startsWith('wix:image://')
+    ? `${identificador.split('#')[0]}#originWidth=${lado}&originHeight=${lado}`
+    : identificador;
 
-// O `src` é o fallback de quem ignora o srcset. Apontá-lo para a maior largura
-// fazia cartão pequeno baixar a versão de 1400px; a do meio é o meio-termo
-// seguro. Quem respeita o srcset escolhe pelo `sizes` e nem toca aqui.
-const larguraDoSrc = ordenadas[Math.floor((ordenadas.length - 1) / 2)];
+  const urlNaLargura = (largura: number) =>
+    media.getScaledToFillImageUrl(paraTransformar, largura, Math.round(largura * proporcao), {
+      quality,
+    });
+
+  // O limite que o SDK deveria aplicar: não pedir mais largura do que o arquivo
+  // tem. Sem ele o srcset anunciaria 1920w e 2560w para um banner de 1380 —
+  // candidatos que a CDN devolve idênticos, enganando a escolha do navegador.
+  // O `Set` remove as duplicatas que o corte cria.
+  const ordenadas = [
+    ...new Set(
+      [...listaLarguras].sort((a, b) => a - b).map((largura) => Math.min(largura, larguraOrigem))
+    ),
+  ];
+
+  // O `src` é o fallback de quem ignora o srcset. Apontá-lo para a maior largura
+  // fazia cartão pequeno baixar a versão de 1400px; a do meio é o meio-termo
+  // seguro. Quem respeita o srcset escolhe pelo `sizes` e nem toca aqui.
+  const larguraDoSrc = ordenadas[Math.floor((ordenadas.length - 1) / 2)];
+
+  // `wix:image://v1/<id>/<nome>#…` → o arquivo tal como foi enviado.
+  const urlDoArquivo = identificador.startsWith('wix:image://')
+    ? `https://static.wixstatic.com/media/${identificador.split('/')[3]}`
+    : identificador;
+
+  const url = (largura: number) =>
+    semPerdas && largura >= larguraOrigem ? urlDoArquivo : urlNaLargura(largura);
+
+  return {
+    src: url(larguraDoSrc),
+    srcset: ordenadas.map((largura) => `${url(largura)} ${largura}w`).join(', '),
+    largura: larguraOrigem,
+    altura: alturaOrigem,
+    proporcao,
+  };
+}
+
+const desktop = preparar(src, larguras);
+const celular = mobile ? preparar(mobile, mobileLarguras ?? larguras) : null;
 
 // O par width/height reserva o espaço antes da imagem chegar. É o que segura o
 // CLS — o projeto já pagou caro por isso; não remover.
-const larguraDeclarada = width ?? larguraOrigem;
-const alturaDeclarada = height ?? Math.round(larguraDeclarada * proporcao);
+const larguraDeclarada = width ?? desktop.largura;
+const alturaDeclarada = height ?? Math.round(larguraDeclarada * desktop.proporcao);
+
+// Só no caminho `<picture>`: o par width/height do `<img>` descreve o arquivo
+// desktop, mas no celular o arquivo é OUTRO, de proporção diferente — o espaço
+// reservado sairia errado e o CLS voltaria. Estas duas variáveis alimentam o
+// `aspect-ratio` por media query lá embaixo. Não uso `width`/`height` no
+// `<source>` porque o suporte a esses atributos ainda é irregular.
+const proporcoes = celular
+  ? `--ar-desktop:${desktop.largura}/${desktop.altura};--ar-mobile:${celular.largura}/${celular.altura};`
+  : '';
+const estilo = `${proporcoes}${style ?? ''}` || undefined;
 ---
 
-<img
-  class={classe}
-  src={urlNaLargura(larguraDoSrc)}
-  srcset={srcset}
-  sizes={sizes}
-  alt={alt}
-  width={larguraDeclarada}
-  height={alturaDeclarada}
-  loading={loading}
-  fetchpriority={fetchpriority}
-  decoding="async"
-  {...resto}
-/>
+{
+  celular ? (
+    <picture>
+      <source
+        media={`(max-width: ${MOBILE_ATE})`}
+        srcset={celular.srcset}
+        sizes={mobileSizes ?? sizes}
+      />
+      <img
+        class={classe}
+        src={desktop.src}
+        srcset={desktop.srcset}
+        sizes={sizes}
+        alt={alt}
+        width={larguraDeclarada}
+        height={alturaDeclarada}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        decoding="async"
+        style={estilo}
+        data-mobile
+        {...resto}
+      />
+    </picture>
+  ) : (
+    <img
+      class={classe}
+      src={desktop.src}
+      srcset={desktop.srcset}
+      sizes={sizes}
+      alt={alt}
+      width={larguraDeclarada}
+      height={alturaDeclarada}
+      loading={loading}
+      fetchpriority={fetchpriority}
+      decoding="async"
+      style={estilo}
+      {...resto}
+    />
+  )
+}
+
+<style>
+  /* Reserva de espaço do caminho `<picture>`. O ponto de virada TEM de ser o
+     mesmo do `MOBILE_ATE` no frontmatter — media query não aceita variável CSS,
+     então o número vive nos dois lugares. Só afeta `<img data-mobile>`; o
+     caminho de imagem única não recebe regra nenhuma. */
+  img[data-mobile] {
+    aspect-ratio: var(--ar-desktop);
+  }
+
+  @media (max-width: 48rem) {
+    img[data-mobile] {
+      aspect-ratio: var(--ar-mobile);
+    }
+  }
+</style>

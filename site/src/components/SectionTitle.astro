@@ -29,11 +29,39 @@ const {
   caps = true,
   id,
 } = Astro.props;
+
+/**
+ * Marcador de destaque para títulos que vêm do CMS.
+ *
+ * Nas seções fixas quem separa as duas cores é o par `lead`/`accent`, escrito
+ * no código. Um título que o colégio digita no painel não tem esse par — e é
+ * texto, não pode virar HTML. `**assim**` resolve: o que estiver entre os
+ * pares de asteriscos sai em destaque, o resto na cor base.
+ *
+ * Índice ímpar é trecho marcado, porque `split` alterna fora/dentro do
+ * marcador. Trechos vazios saem (`**` no começo ou no fim gera string vazia).
+ *
+ * Sem marcador nenhum, `partes` é `null` e o componente segue o caminho
+ * antigo, intacto.
+ */
+const partes =
+  !accent && lead.includes('**')
+    ? lead
+        .split('**')
+        .map((trecho, i) => ({ trecho, destaque: i % 2 === 1 }))
+        .filter(({ trecho }) => trecho !== '')
+    : null;
 ---
 
 <Tag class:list={['title', `is-${align}`, { 'is-caps': caps }]} {id}>
   {
-    accent ? (
+    partes ? (
+      /* Com marcador o `tone` não vale: o contraste entre as duas cores é o
+         ponto, e um título inteiro em bordô anularia o destaque. */
+      partes.map(({ trecho, destaque }) => (
+        <span class={destaque ? 'accent' : 'lead'}>{trecho}</span>
+      ))
+    ) : accent ? (
       accentFirst ? (
         <>
           <span class="accent">{lead}</span> <span class="lead">{accent}</span>

@@ -48,12 +48,21 @@ const MESES = [
   'Dezembro',
 ];
 
-function mesDe(valor: unknown): string {
-  if (!valor) return 'Sem data';
+/**
+ * Devolve a chave de agrupamento (`AAAA-MM`) e o nome do mês.
+ *
+ * A chave carrega o ano porque agrupar só pelo mês juntaria Setembro de 2025
+ * com Setembro de 2026 no mesmo bloco. O rótulo continua sendo só o mês, como
+ * no Figma — o ano entra depois, e só se houver mais de um ano em jogo.
+ */
+function anoMesDe(valor: unknown): { chave: string; mes: string; ano: string } {
+  const semData = { chave: '0000-00', mes: 'Sem data', ano: '' };
+  if (!valor) return semData;
   // O campo DATE volta como string 'AAAA-MM-DD' ou como { $date }.
   const bruto = typeof valor === 'string' ? valor : ((valor as { $date?: string }).$date ?? '');
-  const mes = Number(bruto.slice(5, 7));
-  return MESES[mes - 1] ?? 'Sem data';
+  const nome = MESES[Number(bruto.slice(5, 7)) - 1];
+  if (!nome) return semData;
+  return { chave: bruto.slice(0, 7), mes: nome, ano: bruto.slice(0, 4) };
 }
 
 function paraNoticia(registro: Record<string, any>): Noticia {
@@ -82,27 +91,40 @@ export async function buscarNoticias(): Promise<Noticia[]> {
 /**
  * Agrupado por mês, como o Figma desenha — o mês é a informação, não enfeite.
  * O colégio escolhe só a data; o agrupamento sai daqui.
+ *
+ * **Ordem: da mais recente para a mais antiga.** Era `ascending` e empurrava o
+ * mês mais novo para o fim da lista — quem abria a home via Abril primeiro e
+ * Setembro lá embaixo. A ordem dos grupos e a dos cards dentro de cada grupo
+ * saem as duas desta consulta; não reordenar na página.
  */
 export async function buscarDestaques(): Promise<GrupoDestaques[]> {
   try {
     const { items: registros } = await items
       .query('Noticias')
       .eq('naHome', true)
-      .ascending('data')
+      .descending('data')
       .limit(50)
       .find();
 
     if (registros.length === 0) return destaquesFixos;
 
-    const grupos: GrupoDestaques[] = [];
+    const grupos: (GrupoDestaques & { chave: string; ano: string })[] = [];
     for (const registro of registros) {
-      const mes = mesDe(registro.data);
-      const grupo = grupos.find((g) => g.mes === mes);
+      const { chave, mes, ano } = anoMesDe(registro.data);
+      const grupo = grupos.find((g) => g.chave === chave);
       const item = paraNoticia(registro);
       if (grupo) grupo.itens.push(item);
-      else grupos.push({ mes, itens: [item] });
+      else grupos.push({ chave, mes, ano, itens: [item] });
     }
-    return grupos;
+
+    // Com um ano só, o rótulo é o mês puro, como o Figma desenha. Com dois ou
+    // mais, "SETEMBRO" apareceria duas vezes sem distinção — aí o ano entra.
+    // A condição depende dos dados, não do relógio: o resultado é determinístico.
+    const anos = new Set(grupos.map((g) => g.ano).filter(Boolean));
+    return grupos.map(({ mes, ano, itens }) => ({
+      mes: anos.size > 1 && ano ? `${mes} ${ano}` : mes,
+      itens,
+    }));
   } catch (erro) {
     console.error('[conteudo] consulta de destaques falhou, usando conteúdo fixo:', erro);
     return destaquesFixos;
@@ -141,7 +163,14 @@ export async function buscarFrentes(): Promise<FrenteProjeto[]> {
 export interface Campanha {
   titulo: string;
   texto: string;
+  /** Banner desktop. É também o banner do celular quando `imagemMobile` falta. */
   imagem?: ImagemWix | string;
+  /**
+   * Banner alternativo para telas estreitas. Opcional por decisão de produto: um
+   * banner largo fica ilegível no celular, mas exigir dois arquivos a cada
+   * campanha travaria o colégio. Sem este, o desktop é usado nas duas larguras.
+   */
+  imagemMobile?: ImagemWix | string;
   alt?: string;
   chamada: { label: string; href: string } | null;
 }
@@ -157,6 +186,7 @@ export async function buscarCampanha(): Promise<Campanha> {
       titulo: registro.titulo ?? campanhaFixa.titulo,
       texto: registro.texto ?? campanhaFixa.texto,
       imagem: registro.imagem || undefined,
+      imagemMobile: registro.imagemMobile || undefined,
       alt: registro.alt ?? '',
       chamada:
         registro.chamadaLabel && registro.chamadaHref

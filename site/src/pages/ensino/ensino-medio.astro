@@ -1,0 +1,14 @@
+---
+// Rota própria por nível, e não uma `[slug].astro`: rota parametrizada fica
+// de fora do sitemap que a Wix gera. Ver o comentário em NivelEnsino.astro.
+// SSR, como todas as rotas deste projeto — sem `prerender`.
+import Base from '~/layouts/Base.astro';
+import NivelEnsino from '~/components/NivelEnsino.astro';
+import { niveisEnsino } from '~/data/ensino';
+
+const nivel = niveisEnsino.find((n) => n.slug === 'ensino-medio')!;
+---
+
+<Base titulo={nivel.curto} descricao={nivel.descricao}>
+  <NivelEnsino nivel={nivel} />
+</Base>
