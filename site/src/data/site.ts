@@ -73,34 +73,40 @@ export const contato = {
 
 export interface Canal {
   titulo: string;
-  /** Texto antes do telefone, quando houver (ex.: o app Layers). */
+  /** Texto antes do link, quando houver (ex.: o app Layers). */
   prefixo?: string;
   destaque?: string;
-  telefone: string;
+  /** Texto exibido no link — um telefone, "WhatsApp", o que o colégio quiser. */
+  texto: string;
+  /** `tel:`, `https://wa.me/...`, `mailto:` ou qualquer URL. */
   href: string;
 }
 
+/**
+ * Fallback da coleção CMS `Atendimento` (ver `buscarCanais` em
+ * `~/lib/conteudo`). Só aparece no site se o CMS falhar ou estiver vazio.
+ */
 export const canaisAtendimento: Canal[] = [
   {
     titulo: 'Atendimento comercial',
-    telefone: '(34) 4009-5900',
+    texto: '(34) 4009-5900',
     href: 'tel:+553440095900',
   },
   {
     titulo: 'Financeiro',
-    telefone: '(34) 4009-5901',
+    texto: '(34) 4009-5901',
     href: 'tel:+553440095901',
   },
   {
     titulo: 'Atendimento pedagógico',
     prefixo: 'Entre em contato pelo aplicativo',
     destaque: 'Layers',
-    telefone: '(34) 4009-5902',
+    texto: '(34) 4009-5902',
     href: 'tel:+553440095902',
   },
   {
     titulo: 'Matrículas',
-    telefone: '(34) 4009-5973',
+    texto: '(34) 4009-5973',
     href: 'tel:+553440095973',
   },
 ];

@@ -1,7 +1,11 @@
 ---
 import Base from '~/layouts/Base.astro';
 import SectionTitle from '~/components/SectionTitle.astro';
-import { canaisAtendimento } from '~/data/site';
+import { buscarCanais } from '~/lib/conteudo';
+
+// Os canais vêm da coleção `Atendimento`: o colégio troca texto e destino de
+// cada link pelo painel, sem novo release. Cai no conteúdo fixo se o CMS falhar.
+const canaisAtendimento = await buscarCanais();
 ---
 
 <Base
@@ -27,8 +31,15 @@ import { canaisAtendimento } from '~/data/site';
                     <span> ou </span>
                   </Fragment>
                 )}
-                {/* No celular o número precisa discar — é o principal uso desta página. */}
-                <a href={canal.href}>{canal.telefone}</a>
+                {/* No celular o número precisa discar — é o principal uso desta página.
+                    Links web (WhatsApp etc.) abrem em outra aba para não tirar o visitante do site. */}
+                <a
+                  href={canal.href}
+                  target={/^https?:/.test(canal.href) ? '_blank' : undefined}
+                  rel={/^https?:/.test(canal.href) ? 'noopener' : undefined}
+                >
+                  {canal.texto}
+                </a>
               </dd>
             </div>
           ))

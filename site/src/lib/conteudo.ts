@@ -20,6 +20,8 @@ import { items } from '@wix/data';
 import { destaques as destaquesFixos, campanha as campanhaFixa } from '~/data/home';
 import type { GrupoDestaques } from '~/data/home';
 import { frentes as frentesFixas } from '~/data/projetos';
+import { canaisAtendimento as canaisFixos } from '~/data/site';
+import type { Canal } from '~/data/site';
 import type { ImagemWix } from '~/data/imagens';
 
 export interface Noticia {
@@ -157,6 +159,37 @@ export async function buscarFrentes(): Promise<FrenteProjeto[]> {
   } catch (erro) {
     console.error('[conteudo] consulta de Projetos falhou, usando conteúdo fixo:', erro);
     return frentesFixas;
+  }
+}
+
+/**
+ * Os canais da Central de atendimento. O colégio troca o texto e o destino de
+ * cada link pelo painel — um telefone (`tel:`), WhatsApp (`https://wa.me/...`),
+ * e-mail. Registro sem texto ou sem link é ignorado, para não renderizar um
+ * `<a>` vazio. Sem registros válidos, cai nos canais fixos de `~/data/site`.
+ */
+export async function buscarCanais(): Promise<Canal[]> {
+  try {
+    const { items: registros } = await items
+      .query('Atendimento')
+      .ascending('ordem')
+      .limit(20)
+      .find();
+
+    const canais = registros
+      .filter((registro) => registro.titulo && registro.textoLink && registro.link)
+      .map((registro) => ({
+        titulo: registro.titulo,
+        prefixo: registro.prefixo || undefined,
+        destaque: registro.destaque || undefined,
+        texto: registro.textoLink,
+        href: registro.link,
+      }));
+
+    return canais.length > 0 ? canais : canaisFixos;
+  } catch (erro) {
+    console.error('[conteudo] consulta de Atendimento falhou, usando conteúdo fixo:', erro);
+    return canaisFixos;
   }
 }
 
